@@ -102,6 +102,7 @@ private lemma P5_mul_mul_P5 (m : Fin 2) (A : Matrix (Fin 5) (Fin 5) ℝ) (i j : 
 private lemma J5_F_J5_apply (u : Fin 5 → ℝ) (i j : Fin 5) :
     (J5 * Matrix.vecMulVec u u * J5) i j =
       (∑ k : Fin 5, u k * J5 k j) * (∑ l : Fin 5, J5 i l * u l) := by
+  rw [Finset.sum_mul]
   simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Finset.sum_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
   ring
