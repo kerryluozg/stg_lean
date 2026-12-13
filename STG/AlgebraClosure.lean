@@ -95,30 +95,26 @@ private lemma JFJ_P_JFJ (m : Fin q) :
 
 lemma G_P_G (m : Fin q) : S.G * S.P m * S.G = S.w m • S.G := by
   unfold G
-  simp only [sub_mul, mul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
-  module
+  simp only [sub_mul, mul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, sub_zero, zero_sub, neg_neg, smul_sub]
 
 lemma H_P_H (m : Fin q) : S.H * S.P m * S.H = S.w m • S.G := by
   unfold G H
-  simp only [add_mul, mul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
-  module
+  simp only [add_mul, mul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, add_zero, zero_add, smul_sub, sub_eq_add_neg]
 
 lemma G_P_H (m : Fin q) : S.G * S.P m * S.H = S.w m • S.H := by
   unfold G H
-  simp only [sub_mul, add_mul, mul_add, mul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
-  module
+  simp only [sub_mul, add_mul, mul_add, mul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, add_zero, zero_add, sub_neg_eq_add, smul_add]
 
 lemma H_P_G (m : Fin q) : S.H * S.P m * S.G = S.w m • S.H := by
   unfold G H
-  simp only [add_mul, sub_mul, mul_sub, mul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
-  module
+  simp only [add_mul, sub_mul, mul_sub, mul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, sub_zero, zero_sub, neg_neg, smul_add]
 
 private lemma unit_mul_aux (X Y Z : A) (hXYZ : ∀ a : Fin q, X * S.P a * Y = S.w a • Z)
     (m l a b : Fin q) :
     ((S.w l)⁻¹ • (S.P m * X * S.P l)) * ((S.w b)⁻¹ • (S.P a * Y * S.P b)) =
     if l = a then (S.w b)⁻¹ • (S.P m * Z * S.P b) else 0 := by
   by_cases h : l = a
-  · subst h
+  · subst a
     rw [if_pos rfl]
     have hcore : S.P m * X * S.P l * (S.P l * Y * S.P b) = S.w l • (S.P m * Z * S.P b) := by
       calc S.P m * X * S.P l * (S.P l * Y * S.P b)
@@ -132,7 +128,7 @@ private lemma unit_mul_aux (X Y Z : A) (hXYZ : ∀ a : Fin q, X * S.P a * Y = S.
       _ = ((S.w l)⁻¹ * (S.w b)⁻¹ * S.w l) • (S.P m * Z * S.P b) := by
             rw [hcore, smul_smul]
       _ = (S.w b)⁻¹ • (S.P m * Z * S.P b) := by
-            congr 1; rw [mul_right_comm]; simp [S.w_ne_zero l]
+            congr 1; rw [mul_right_comm, inv_mul_cancel₀ (S.w_ne_zero l), one_mul]
   · rw [if_neg h]
     have hzero : S.P m * X * S.P l * (S.P a * Y * S.P b) = 0 := by
       calc S.P m * X * S.P l * (S.P a * Y * S.P b)
@@ -176,7 +172,7 @@ theorem matrixRep_mul (C D : Matrix (Fin q) (Fin q) K) :
         ∑ a : Fin q, if l = a then ∑ b : Fin q, (C m l * D a b) • S.E_tilde m b else 0 := by
       refine Finset.sum_congr rfl fun a _ => ?_
       by_cases h : l = a
-      · subst h
+      · subst a
         rw [if_pos rfl, Finset.mul_sum]
         refine Finset.sum_congr rfl fun b _ => ?_
         rw [smul_mul_assoc, mul_smul_comm, smul_smul, S.E_tilde_mul, if_pos rfl]
@@ -195,7 +191,7 @@ theorem matrixRep_one : S.matrixRep 1 = ∑ m : Fin q, S.E_tilde m m := by
       ∑ l : Fin q, if m = l then S.E_tilde m l else 0 := by
     refine Finset.sum_congr rfl fun l _ => ?_
     by_cases hml : m = l
-    · subst hml; simp [Matrix.one_apply]
+    · subst aml; simp [Matrix.one_apply]
     · simp [Matrix.one_apply, hml]
   rw [h, Finset.sum_ite_eq, if_pos (Finset.mem_univ m)]
 
