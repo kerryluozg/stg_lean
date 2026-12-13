@@ -1,4 +1,5 @@
 import Lake
+open Lake DSL
 
 package stg where
   -- add package configuration options here
