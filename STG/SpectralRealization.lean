@@ -88,14 +88,34 @@ theorem realMatrixPackage_q2_dark_nontrivial (u : Fin 5 → ℝ)
     have h44 := congr_arg (fun M : Matrix (Fin 5) (Fin 5) ℝ => M 4 4) h
     simp [J5, Matrix.mul_apply, Fin.sum_univ_five] at h44
 
+private lemma P5_mul_mul_P5 (m : Fin 2) (A : Matrix (Fin 5) (Fin 5) ℝ) (i j : Fin 5) :
+    (P5 m * A * P5 m) i j = P5 m i i * A i j * P5 m j j := by
+  simp only [Matrix.mul_apply, P5, Matrix.diagonal_apply]
+  rw [Finset.sum_eq_single j]
+  · rw [Finset.sum_eq_single i]
+    · simp
+    · intro l _ hli; simp [hli.symm]
+    · intro hi; exact absurd (Finset.mem_univ i) hi
+  · intro k _ hkj; simp [hkj]
+  · intro hj; exact absurd (Finset.mem_univ j) hj
+
+private lemma J5_F_J5_apply (u : Fin 5 → ℝ) (i j : Fin 5) :
+    (J5 * Matrix.vecMulVec u u * J5) i j =
+      (∑ k : Fin 5, u k * J5 k j) * (∑ l : Fin 5, J5 i l * u l) := by
+  simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  ring
+
 /-- 单重频验证：对角矩阵单位 `E_tilde m m` 精确等于谱投影 `P5 m`。 -/
 theorem realMatrixPackage_q2_simple_mode (u : Fin 5 → ℝ)
     (hw0 : u 0 ^ 2 + u 1 ^ 2 ≠ 0) (hw1 : u 2 ^ 2 + u 3 ^ 2 ≠ 0) (m : Fin 2) :
     (realMatrixPackage_q2 u hw0 hw1).E_tilde m m = P5 m := by
-  fin_cases m <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [SpectralPackage.E_tilde, SpectralPackage.G, realMatrixPackage_q2,
-      P5, J5, w5, Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.diagonal_apply,
-      Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_five] <;>
+  ext i j
+  simp only [SpectralPackage.E_tilde, SpectralPackage.G, realMatrixPackage_q2,
+    Matrix.smul_apply, smul_eq_mul, P5_mul_mul_P5, Matrix.sub_apply,
+    Matrix.vecMulVec_apply, J5_F_J5_apply]
+  fin_cases m <;> fin_cases i <;> fin_cases j <;>
+    simp [P5, J5, w5, Matrix.diagonal_apply, Fin.sum_univ_five] <;>
     field_simp [hw0, hw1] <;> ring
 
 /-- 5 维实矩阵上的跨频复结构瞬移与反全纯定向翻转推论。 -/
