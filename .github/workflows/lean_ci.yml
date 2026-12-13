@@ -12,9 +12,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+
+      - name: Bootstrap lake-manifest.json (one-time)
+        if: ${{ hashFiles('lake-manifest.json') == '' }}
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lake-manifest.json
+          git commit -m "chore: lock lake-manifest.json"
+          git push origin HEAD:main
 
       - name: Lean Action
         uses: leanprover/lean-action@v1
