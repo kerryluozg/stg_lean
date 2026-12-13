@@ -95,19 +95,23 @@ private lemma JFJ_P_JFJ (m : Fin q) :
 
 lemma G_P_G (m : Fin q) : S.G * S.P m * S.G = S.w m • S.G := by
   unfold G
-  simp only [sub_mul, mul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, sub_zero, zero_sub, neg_neg, smul_sub]
+  simp only [sub_mul, mul_sub, smul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
+  abel
 
 lemma H_P_H (m : Fin q) : S.H * S.P m * S.H = S.w m • S.G := by
   unfold G H
-  simp only [add_mul, mul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, add_zero, zero_add, smul_sub, sub_eq_add_neg]
+  simp only [add_mul, mul_add, smul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
+  abel
 
 lemma G_P_H (m : Fin q) : S.G * S.P m * S.H = S.w m • S.H := by
   unfold G H
-  simp only [sub_mul, add_mul, mul_add, mul_sub, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, add_zero, zero_add, sub_neg_eq_add, smul_add]
+  simp only [sub_mul, add_mul, mul_add, mul_sub, smul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
+  abel
 
 lemma H_P_G (m : Fin q) : S.H * S.P m * S.G = S.w m • S.H := by
   unfold G H
-  simp only [add_mul, sub_mul, mul_sub, mul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m, sub_zero, zero_sub, neg_neg, smul_add]
+  simp only [add_mul, sub_mul, mul_sub, mul_add, smul_add, S.F_P_F m, S.F_P_JFJ m, S.JFJ_P_F m, S.JFJ_P_JFJ m]
+  abel
 
 private lemma unit_mul_aux (X Y Z : A) (hXYZ : ∀ a : Fin q, X * S.P a * Y = S.w a • Z)
     (m l a b : Fin q) :
@@ -124,7 +128,7 @@ private lemma unit_mul_aux (X Y Z : A) (hXYZ : ∀ a : Fin q, X * S.P a * Y = S.
         _ = S.w l • (S.P m * Z * S.P b) := by simp only [mul_smul_comm, smul_mul_assoc]
     calc (S.w l)⁻¹ • (S.P m * X * S.P l) * ((S.w b)⁻¹ • (S.P l * Y * S.P b))
         = ((S.w l)⁻¹ * (S.w b)⁻¹) • (S.P m * X * S.P l * (S.P l * Y * S.P b)) := by
-            simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
+            rw [smul_mul_assoc, mul_smul_comm, smul_smul]
       _ = ((S.w l)⁻¹ * (S.w b)⁻¹ * S.w l) • (S.P m * Z * S.P b) := by
             rw [hcore, smul_smul]
       _ = (S.w b)⁻¹ • (S.P m * Z * S.P b) := by
@@ -191,7 +195,7 @@ theorem matrixRep_one : S.matrixRep 1 = ∑ m : Fin q, S.E_tilde m m := by
       ∑ l : Fin q, if m = l then S.E_tilde m l else 0 := by
     refine Finset.sum_congr rfl fun l _ => ?_
     by_cases hml : m = l
-    · subst aml; simp [Matrix.one_apply]
+    · subst hml; simp [Matrix.one_apply]
     · simp [Matrix.one_apply, hml]
   rw [h, Finset.sum_ite_eq, if_pos (Finset.mem_univ m)]
 
