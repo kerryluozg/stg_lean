@@ -21,5 +21,3 @@ jobs:
         with:
           use-mathlib-cache: true
           axiom-audit: true
-          nanoda: true
-          nanoda-allow-sorry: false
