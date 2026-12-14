@@ -85,7 +85,7 @@ theorem AlmostContactStructure.coneJ_sq (S : AlmostContactStructure n K) :
     S.coneJ * S.coneJ = -1 := by
   have hneg1 : (-1 : Matrix (Fin n ⊕ Unit) (Fin n ⊕ Unit) K) =
       Matrix.fromBlocks (-1) 0 0 (-1) := by
-    rw [← Matrix.fromBlocks_one, Matrix.fromBlocks_neg, neg_zero]
+    simp [← Matrix.fromBlocks_one, Matrix.fromBlocks_neg]
   rw [coneJ, Matrix.fromBlocks_multiply, hneg1]
   congr 1
   · rw [S.phi_sq]
@@ -96,7 +96,7 @@ theorem AlmostContactStructure.coneJ_sq (S : AlmostContactStructure n K) :
       simp [Matrix.mul_apply, Matrix.vecMulVec_apply]
     rw [hBC]
     abel
-  · rw [mul_zero, add_zero]
+  · rw [Matrix.mul_zero, add_zero]
     ext i u
     simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.zero_apply]
     have h0 : ∑ k : Fin n, S.φ i k * S.ξ k = 0 := by
@@ -107,7 +107,7 @@ theorem AlmostContactStructure.coneJ_sq (S : AlmostContactStructure n K) :
         rw [← Finset.sum_neg_distrib]
         refine Finset.sum_congr rfl fun k _ => by ring
       _ = 0 := by rw [h0, neg_zero]
-  · rw [zero_mul, add_zero]
+  · rw [Matrix.zero_mul, add_zero]
     ext u j
     simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.zero_apply]
     have h := congrFun S.eta_phi j
