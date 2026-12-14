@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 8 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, shift-defect, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 9 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、奇偶维数充要刻画、具体存在性构造与显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 8 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、奇偶维数充要刻画、支撑移位与边界缺陷代数、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 9 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -97,6 +97,16 @@ Even-dimensional symplectic construction and exact iff characterization of globa
 | `STG.exists_skew_complex_structure_iff_even` | Strengthened iff characterization: $(\exists J \in M_n(\mathbb{R}), J^2 = -I_n \land J^\top = -J) \iff \operatorname{Even}(n)$ / 强化版充要刻画：存在反对称全局复结构当且仅当维数 $n$ 为偶数 |
 | `STG.exists_complex_structure_iff_even` | Main iff characterization: $(\exists J \in M_n(\mathbb{R}), J^2 = -I_n) \iff \operatorname{Even}(n)$ / 主充要刻画：存在全局复结构当且仅当维数 $n$ 为偶数 |
 
+### 9. `STG.TauShiftDefect`
+Support-shift operators $\tau_+, \tau_-$ and rank-1 boundary defect algebra over any commutative ring $K$ / 任意交换环 $K$ 上 $n\times n$ 矩阵空间中的 $\tau_+$（截断/前移）与 $\tau_-$（缝合/后移）秩-1 边界缺陷代数：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.tauPlus` / `tauMinus` / `tauPlus_transpose` | Upper/lower shift matrices $\tau_+, \tau_-$ and transpose duality $\tau_+^\top = \tau_-$ / 上下移位算子定义及转置对偶律 $\tau_+^\top = \tau_-$ |
+| `STG.tauPlus_mul_tauMinus` | Cut-suture defect law $\tau_+ \tau_- = I - E_{n-1, n-1}$ (terminal rank-1 boundary defect) / 截断-缝合缺陷律（末位秩-1 边界缺陷） |
+| `STG.tauMinus_mul_tauPlus` | Suture-cut defect law $\tau_- \tau_+ = I - E_{0, 0}$ (initial rank-1 boundary defect) / 缝合-截断缺陷律（首位秩-1 边界缺陷） |
+| `STG.tau_commutator_boundary_defect` | Boundary commutator law $[\tau_+, \tau_-] = E_{0,0} - E_{n-1, n-1}$ (bulk commutativity, defects localized on boundaries) / 交换子边界缺陷定理：内部完全对易、缺陷仅驻留两端边界 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -143,7 +153,8 @@ stg_lean/
 │   ├── InvolutionInverse.lean      # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
 │   ├── ParityObstruction.lean      # Odd-dim complex-structure obstruction & forced dark sector
 │   ├── KricheverRealization.lean   # Rational 3-particle CM instantiation of FayEllipticKernel
-│   └── ParityDichotomy.lean        # Even-dim symplectic J_{2k} & exact iff characterization
+│   ├── ParityDichotomy.lean        # Even-dim symplectic J_{2k} & exact iff characterization
+│   └── TauShiftDefect.lean         # Support-shift operators τ± & rank-1 boundary defect algebra
 ├── lakefile.lean                   # Lake package configuration (package STG)
 ├── lake-manifest.json              # Locked Mathlib & dependency revisions
 └── lean-toolchain                  # leanprover/lean4:v4.37.0-rc2
