@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-obstruction, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 7 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 8 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、奇偶维数障碍、具体存在性构造与显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 7 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、奇偶维数充要刻画、具体存在性构造与显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 8 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -88,6 +88,15 @@ Rational Calogero-Moser instantiation of `FayEllipticKernel K` over an arbitrary
 | `STG.rationalCMKernel` | Non-vacuous `FayEllipticKernel K` instance for any injective 3-particle configuration $q$ and $z \neq 0$ / 任意单射三粒子构型与 $z \neq 0$ 下的 `FayEllipticKernel` 实例构造 |
 | `STG.rationalCM_lax_and_discriminant` | Automatic inheritance of $\dot{L} = [L, M]$ and $\pm 108\gamma^6 z^{-6}$ cubic discriminant cancellation / 自动继承 $3\times 3$ Lax 方程与三次判别式最高阶项精确抵消 |
 
+### 8. `STG.ParityDichotomy`
+Even-dimensional symplectic construction and exact iff characterization of global complex structures in $M_n(\mathbb{R})$ / 偶数维标准反对称辛矩阵构造与实矩阵全局复结构存在性的精确充要刻画：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.stdSymplecticJ` / `_sq` / `_skew` | Explicit block-diagonal symplectic matrix $J_{2k}$ via involutive `pairIdx` satisfying $J_{2k}^2 = -I_{2k}$ and $J_{2k}^\top = -J_{2k}$ / 基于对合配对 `pairIdx` 构造 $2k\times 2k$ 标准反对称辛矩阵并证明 $J_{2k}^2 = -I_{2k}, J_{2k}^\top = -J_{2k}$ |
+| `STG.exists_skew_complex_structure_iff_even` | Strengthened iff characterization: $(\exists J \in M_n(\mathbb{R}), J^2 = -I_n \land J^\top = -J) \iff \operatorname{Even}(n)$ / 强化版充要刻画：存在反对称全局复结构当且仅当维数 $n$ 为偶数 |
+| `STG.exists_complex_structure_iff_even` | Main iff characterization: $(\exists J \in M_n(\mathbb{R}), J^2 = -I_n) \iff \operatorname{Even}(n)$ / 主充要刻画：存在全局复结构当且仅当维数 $n$ 为偶数 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -103,7 +112,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone --branch v0.2.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -124,6 +133,7 @@ Every push to `main` (excluding doc-only changes via `paths-ignore`) triggers `.
 ```text
 stg_lean/
 ├── .github/workflows/lean_ci.yml   # GitHub Actions Lean 4 CI & axiom-audit
+├── CITATION.cff                    # Academic citation metadata (CFF 1.2.0)
 ├── STG.lean                        # Root module entry
 ├── STG/
 │   ├── TierACore.lean              # Feedback projection & M_2 Weierstrass rigidity
@@ -132,7 +142,8 @@ stg_lean/
 │   ├── SpectralRealization.lean    # 5D q=2 real-matrix SpectralPackage & dark-channel witness
 │   ├── InvolutionInverse.lean      # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
 │   ├── ParityObstruction.lean      # Odd-dim complex-structure obstruction & forced dark sector
-│   └── KricheverRealization.lean   # Rational 3-particle CM instantiation of FayEllipticKernel
+│   ├── KricheverRealization.lean   # Rational 3-particle CM instantiation of FayEllipticKernel
+│   └── ParityDichotomy.lean        # Even-dim symplectic J_{2k} & exact iff characterization
 ├── lakefile.lean                   # Lake package configuration (package STG)
 ├── lake-manifest.json              # Locked Mathlib & dependency revisions
 └── lean-toolchain                  # leanprover/lean4:v4.37.0-rc2
