@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, shift-defect, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 10 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, shift-defect, discrete-Laplacian, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 13 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、支撑移位与边界缺陷代数、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 10 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构、支撑移位与边界缺陷代数、离散拉普拉斯因式分解、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 13 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -116,6 +116,36 @@ Non-degenerate ($g_2 = 4/3 \neq 0, g_3 = -8/27 \neq 0$) trigonometric/hyperbolic
 | `STG.trigCMKernel` | Non-vacuous `FayEllipticKernel K` instance with non-zero modular invariants $g_2 = 4/3, g_3 = -8/27$ / 具有非零模不变量 $g_2 = 4/3, g_3 = -8/27$ 的非空 `FayEllipticKernel` 实例 |
 | `STG.trigCM_lax_and_nondegenerate` | Explicit proof of $g_2 \neq 0, g_3 \neq 0$ and automatic inheritance of the $3\times 3$ Lax equation $\dot{L} = [L, M]$ / 显式证明模不变量非退化并自动继承 $3\times 3$ Lax 方程 |
 
+### 11. `STG.TauNilpotency`
+Power laws, exact nilpotency index, and finite-dimensional Toeplitz zero-trace index for $\tau_\pm$ / $\tau_\pm$ 移位算子的幂次逐元公式、精确幂零指数与有限维 Toeplitz 零迹律：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.tauPlus_pow_apply` / `tauMinus_pow_apply` | Entrywise $k$-step shift formulas $[(\tau_+)^k]_{ij} = \delta_{i+k,j}$ and $[(\tau_-)^k]_{ij} = \delta_{j+k,i}$ / $k$ 步上下移位的精确逐元公式 |
+| `STG.tauPlus_pow_n_eq_zero` / `tauMinus_pow_n_eq_zero` | Exact nilpotency $(\tau_+)^n = 0$ and $(\tau_-)^n = 0$ / 上下移位算子的 $n$ 次精确幂零性 |
+| `STG.tauPlus_pow_pred_ne_zero` | Sharpness of nilpotency index: $(\tau_+)^{n-1} \neq 0$ over any nontrivial commutative ring ($n > 0$) / 幂零指数不可再降：非平凡环上 $(\tau_+)^{n-1} \neq 0$ |
+| `STG.tau_commutator_trace_zero` | Finite-dimensional Toeplitz zero-trace law $\operatorname{tr}([\tau_+, \tau_-]) = 0$ / 有限维 Toeplitz 零迹律（首末位边界缺陷在迹下精确抵消） |
+
+### 12. `STG.AlmostContactAlgebra`
+Algebraic almost contact metric structures $(\phi, \xi, \eta)$ unifying odd-dimensional dark sectors with Reeb geometry / 奇数维几乎切触度量结构 $(\phi, \xi, \eta)$ 与 Reeb 暗通道统一：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.AlmostContactStructure` | Abstract structure $(\phi, \xi, \eta)$ over any commutative ring $K$ satisfying $\phi^2 = -I + \xi\otimes\eta$, $\eta(\xi)=1$, $\phi\xi=0$, $\eta\phi=0$ / 任意交换环上的代数几乎切触结构定义 |
+| `STG.stdAlmostContact` / `_skew` | Explicit skew-symmetric construction on $\mathbb{R}^{2k+1}$ with Reeb dark channel at index $2k$ / 在 $\mathbb{R}^{2k+1}$ 上显式构造反对称标准几乎切触结构 |
+| `STG.stdAlmostContact_metric_compat` | Metric-compatible projection law $\phi^\top \phi = I - \xi\otimes\eta$ / 度量相容正交投影律 $\phi^\top \phi = I - \xi\otimes\eta$ |
+| `STG.exists_almost_contact_of_odd` | Existence theorem: every odd-dimensional real space admits a skew-symmetric almost contact metric structure / 主定理：任意奇数维实空间必存在反对称几乎切触度量结构 |
+
+### 13. `STG.DiscreteLaplacianDefect`
+Discrete Dirichlet/Neumann Laplacians, symmetric difference factorization, and boundary leakage laws / 离散 Dirichlet/Neumann 拉普拉斯算子、对称差分因式分解与常向量边界漏流定理：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.one_sub_tauPlus_mul_one_sub_tauMinus` | One-sided shift factorization $(I - \tau_+)(I - \tau_-) = -\Delta_D - E_{n-1,n-1}$ / 单边移位因式分解 |
+| `STG.neumannLaplacian_eq_factor_sub` | Exact defect relation $-\Delta_N = (I - \tau_+)(I - \tau_-) - E_{0,0}$ / Neumann 拉普拉斯与单边因式分解的精确关系 |
+| `STG.diffOp_transpose_mul_diffOp` | Exact symmetric factorization $D^\top D = -\Delta_N$ for $D = \tau_+ - I + E_{n-1,n-1}$ / 前向差分算子的精确对称因式分解 $D^\top D = -\Delta_N$ |
+| `STG.dirichletLaplacian_mulVec_const` / `neumannLaplacian_mulVec_const` | Boundary leakage laws: $\Delta_D \mathbf{1} = -(e_0 + e_{n-1})$ and $\Delta_N \mathbf{1} = 0$ / 常向量漏流定理：Dirichlet 漏流严格驻留两端，Neumann 零漏流 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -131,7 +161,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone --branch v0.3.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.4.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -140,7 +170,7 @@ lake build
 Each module ends with `#print axioms` commands for all main theorems, printing their exact axiom dependencies during `lake build`.
 
 ### Cloud CI Verification / 云端自动化审计
-Every push to `main` (excluding doc-only changes via `paths-ignore`) triggers `.github/workflows/lean_ci.yml`:
+Every push to `main` (excluding doc/metadata-only changes via `paths-ignore`) triggers `.github/workflows/lean_ci.yml`:
 1. Restores precompiled Mathlib `.olean` cache (`use-mathlib-cache: true`).
 2. Builds the full `STG` package via `lake build`.
 3. Runs `leanprover-community/axiom-audit` against all declarations under `STG`.
@@ -151,21 +181,24 @@ Every push to `main` (excluding doc-only changes via `paths-ignore`) triggers `.
 
 ```text
 stg_lean/
-├── .github/workflows/lean_ci.yml   # GitHub Actions Lean 4 CI & axiom-audit
-├── CITATION.cff                    # Academic citation metadata (CFF 1.2.0)
-├── STG.lean                        # Root module entry
+├── .github/workflows/lean_ci.yml    # GitHub Actions Lean 4 CI & axiom-audit
+├── CITATION.cff                     # Academic citation metadata (CFF 1.2.0)
+├── STG.lean                         # Root module entry
 ├── STG/
-│   ├── TierACore.lean              # Feedback projection & M_2 Weierstrass rigidity
-│   ├── AlgebraClosure.lean         # SpectralPackage, M_q closure, dark decoupling, J-teleportation
-│   ├── KricheverAlgebraic.lean     # 3x3 elliptic CM Lax pair & cubic discriminant cancellation
-│   ├── SpectralRealization.lean    # 5D q=2 real-matrix SpectralPackage & dark-channel witness
-│   ├── InvolutionInverse.lean      # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
-│   ├── ParityObstruction.lean      # Odd-dim complex-structure obstruction & forced dark sector
-│   ├── KricheverRealization.lean   # Rational 3-particle CM instantiation of FayEllipticKernel
-│   ├── ParityDichotomy.lean        # Even-dim symplectic J_{2k} & exact iff characterization
-│   ├── TauShiftDefect.lean         # Support-shift operators τ± & rank-1 boundary defect algebra
-│   └── TrigCMRealization.lean      # Non-degenerate trigonometric 3-particle CM kernel (g₂, g₃ ≠ 0)
-├── lakefile.lean                   # Lake package configuration (package STG)
-├── lake-manifest.json              # Locked Mathlib & dependency revisions
-└── lean-toolchain                  # leanprover/lean4:v4.37.0-rc2
+│   ├── TierACore.lean               # Feedback projection & M_2 Weierstrass rigidity
+│   ├── AlgebraClosure.lean          # SpectralPackage, M_q closure, dark decoupling, J-teleportation
+│   ├── KricheverAlgebraic.lean      # 3x3 elliptic CM Lax pair & cubic discriminant cancellation
+│   ├── SpectralRealization.lean     # 5D q=2 real-matrix SpectralPackage & dark-channel witness
+│   ├── InvolutionInverse.lean       # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
+│   ├── ParityObstruction.lean       # Odd-dim complex-structure obstruction & forced dark sector
+│   ├── KricheverRealization.lean    # Rational 3-particle CM instantiation of FayEllipticKernel
+│   ├── ParityDichotomy.lean         # Even-dim symplectic J_{2k} & exact iff characterization
+│   ├── TauShiftDefect.lean          # Support-shift operators τ± & rank-1 boundary defect algebra
+│   ├── TrigCMRealization.lean       # Non-degenerate trigonometric 3-particle CM kernel (g₂, g₃ ≠ 0)
+│   ├── TauNilpotency.lean           # τ± power laws, exact nilpotency index, Toeplitz zero-trace
+│   ├── AlmostContactAlgebra.lean    # Odd-dim almost contact metric structure (φ, ξ, η)
+│   └── DiscreteLaplacianDefect.lean # Discrete Laplacians, DᵀD = -Δ_N factorization, boundary leakage
+├── lakefile.lean                    # Lake package configuration (package STG)
+├── lake-manifest.json               # Locked Mathlib & dependency revisions
+└── lean-toolchain                   # leanprover/lean4:v4.37.0-rc2
 ```
