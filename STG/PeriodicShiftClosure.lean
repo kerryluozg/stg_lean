@@ -51,9 +51,9 @@ lemma prevIdx_nextIdx {n : ℕ} (hn : 0 < n) (i : Fin n) :
   · have hpos : 0 < i.val + 1 := Nat.succ_pos _
     ext
     simp [nextIdx, prevIdx, hi, hpos]
-  · have hlast : i.val = n - 1 := by omega
-    ext
-    simp [nextIdx, prevIdx, hi, hlast]
+  · ext
+    simp [nextIdx, prevIdx, hi]
+    omega
 
 lemma nextIdx_val {n : ℕ} (hn : 0 < n) (i : Fin n) :
     (nextIdx hn i).val = (i.val + 1) % n := by
@@ -93,11 +93,12 @@ theorem cyclicShift_apply {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] (i j :
     have hjlt := j.isLt
     have h_last : i = ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ := Fin.ext (by dsimp; omega)
     have hne_tau : i.val + 1 ≠ j.val := by omega
+    rw [dif_neg hi, if_neg hne_tau, zero_add]
     by_cases hj : j = ⟨0, hn⟩
     · subst hj
-      simp [hi, h_last, hne_tau]
+      simp [h_last]
     · have hne : (⟨0, hn⟩ : Fin n) ≠ j := Ne.symm hj
-      simp [hi, h_last, hne_tau, hj, hne]
+      simp [h_last, hj, hne]
 
 /-- 右正交性：`C * Cᵀ = I`。 -/
 theorem cyclicShift_mul_transpose {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
@@ -150,7 +151,7 @@ theorem cyclicShift_pow_apply {n : ℕ} (hn : 0 < n) (k : ℕ) (K : Type*) [Comm
     induction k with
     | zero =>
       intro i j
-      simp [pow_zero, Function.iterate_zero_apply, Matrix.one_apply]
+      by_cases hij : i = j <;> simp [pow_zero, Function.iterate_zero_apply, Matrix.one_apply, hij]
     | succ k ih =>
       intro i j
       rw [pow_succ, Matrix.mul_apply]
