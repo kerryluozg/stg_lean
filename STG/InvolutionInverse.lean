@@ -49,8 +49,7 @@ theorem involution_sub_mul_right {n : ℕ} {K : Type*} [Field K]
           ext i j
           simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
           ring
-    _ = 0 • allOnes n K + 1 := by rw [hcoeff]
-    _ = 1 := by simp
+    _ = 1 := by rw [hcoeff, zero_smul, zero_add]
 
 /-- 左逆验证：`((n - 1)⁻¹ • E - P) * (E - P) = 1`。 -/
 theorem involution_sub_mul_left {n : ℕ} {K : Type*} [Field K]
@@ -80,8 +79,7 @@ theorem involution_sub_mul_left {n : ℕ} {K : Type*} [Field K]
           ext i j
           simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
           ring
-    _ = 0 • allOnes n K + 1 := by rw [hcoeff]
-    _ = 1 := by simp
+    _ = 1 := by rw [hcoeff, zero_smul, zero_add]
 
 /-- 主定理（矩阵形式）：`(E - P)⁻¹ = (n - 1)⁻¹ • E - P`。 -/
 theorem involution_sub_inv {n : ℕ} {K : Type*} [Field K]
