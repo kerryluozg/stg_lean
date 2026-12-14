@@ -8,3 +8,4 @@ import STG.KricheverRealization
 import STG.ParityDichotomy
 import STG.TauShiftDefect
 import STG.TrigCMRealization
+import STG.TauNilpotency
