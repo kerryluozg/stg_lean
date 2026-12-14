@@ -6,3 +6,4 @@ import STG.InvolutionInverse
 import STG.ParityObstruction
 import STG.KricheverRealization
 import STG.ParityDichotomy
+import STG.TauShiftDefect
