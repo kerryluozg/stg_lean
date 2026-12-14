@@ -7,3 +7,4 @@ import STG.ParityObstruction
 import STG.KricheverRealization
 import STG.ParityDichotomy
 import STG.TauShiftDefect
+import STG.TrigCMRealization
