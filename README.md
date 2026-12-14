@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, and concrete matrix-realization theorems in **Sparse Tau Geometry (STG)**. All modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, concrete matrix-realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统与有限维实矩阵构造的 Lean 4 / Mathlib 4 机器证明库。所有模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、有限维实矩阵构造与显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。所有模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -58,6 +58,16 @@ Concrete $q=2$ realization in $M_5(\mathbb{R})$ ($\mathbb{R}^2 \oplus \mathbb{R}
 | `STG.realMatrixPackage_q2_simple_mode` | Verification of simple-mode condition $\tilde{E}_{mm} = P_m$ in $M_5(\mathbb{R})$ / 验证具体实矩阵实例满足单重频条件 $\tilde{E}_{mm} = P_m$ |
 | `STG.realMatrixPackage_q2_teleportation` | Concrete $5\times 5$ real-matrix cross-frequency complex-structure teleportation & orientation flip / 具体 $5\times 5$ 实矩阵上的跨频复结构瞬移与反全纯定向翻转推论 |
 
+### 5. `STG.InvolutionInverse`
+Explicit inverse of $M = E - P$ over an arbitrary field $K$ / 任意域 $K$ 上 $M = E - P$（$P^2 = I$）的显式逆定理与对合置换推论：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.allOnes_mul_allOnes` | All-ones matrix square identity $E^2 = n \cdot E$ / 全 1 矩阵平方公式 $E^2 = n \cdot E$ |
+| `STG.involution_sub_mul_right` / `left` | Direct two-sided inverse verification for $(E - P)\left(\frac{1}{n-1}E - P\right) = I$ / 左右逆恒等式直接验证 |
+| `STG.involution_sub_inv` / `inv_apply` | Explicit matrix and entrywise inverse $[(E - P)^{-1}]_{ij} = (n - 1)^{-1} - P_{ij}$ under $P^2=I, EP=PE=E$ / 矩阵与逐元显式逆主定理 |
+| `STG.perm_involution_sub_inv_apply` | Unconditional corollary for any involutive permutation $\sigma \in S_n$ ($\sigma^2 = \mathrm{id}$) / 任意对合置换矩阵的无条件显式逆推论 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -73,7 +83,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone https://github.com/kerryluozg/stg_lean.git
+git clone [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -82,7 +92,7 @@ lake build
 Each module ends with `#print axioms` commands for all main theorems, printing their exact axiom dependencies during `lake build`.
 
 ### Cloud CI Verification / 云端自动化审计
-Every push to `main` triggers `.github/workflows/lean_ci.yml`:
+Every push to `main` (excluding doc-only changes via `paths-ignore`) triggers `.github/workflows/lean_ci.yml`:
 1. Restores precompiled Mathlib `.olean` cache (`use-mathlib-cache: true`).
 2. Builds the full `STG` package via `lake build`.
 3. Runs `leanprover-community/axiom-audit` against all declarations under `STG`.
@@ -99,7 +109,8 @@ stg_lean/
 │   ├── TierACore.lean              # Feedback projection & M_2 Weierstrass rigidity
 │   ├── AlgebraClosure.lean         # SpectralPackage, M_q closure, dark decoupling, J-teleportation
 │   ├── KricheverAlgebraic.lean     # 3x3 elliptic CM Lax pair & cubic discriminant cancellation
-│   └── SpectralRealization.lean    # 5D q=2 real-matrix SpectralPackage & dark-channel witness
+│   ├── SpectralRealization.lean    # 5D q=2 real-matrix SpectralPackage & dark-channel witness
+│   └── InvolutionInverse.lean      # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
 ├── lakefile.lean                   # Lake package configuration (package STG)
 ├── lake-manifest.json              # Locked Mathlib & dependency revisions
 └── lean-toolchain                  # leanprover/lean4:v4.37.0-rc2
