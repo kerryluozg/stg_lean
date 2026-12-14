@@ -97,9 +97,13 @@ theorem periodicLaplacian_sub_dirichlet {n : ℕ} (hn : 0 < n) (K : Type*) [Comm
       sutureMat hn K + (sutureMat hn K)ᵀ := by
   unfold periodicLaplacian dirichletLaplacian cyclicShift
   rw [Matrix.transpose_add, tauPlus_transpose]
-  ext i j
-  simp [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, two_smul]
-  ring
+  have h2 : (2 : K) • (1 : Matrix (Fin n) (Fin n) K) = 2 := by
+    calc (2 : K) • (1 : Matrix (Fin n) (Fin n) K)
+        = ((1 : K) + 1) • (1 : Matrix (Fin n) (Fin n) K) := by rw [one_add_one_eq_two]
+      _ = 1 + 1 := by rw [add_smul, one_smul]
+      _ = 2 := one_add_one_eq_two
+  rw [h2]
+  abel
 
 end STG
 
