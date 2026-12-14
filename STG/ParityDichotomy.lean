@@ -53,7 +53,7 @@ theorem stdSymplecticJ_sq (k : ℕ) :
     by_cases hij : i = j
     · subst hij
       simp only [↓reduceIte, pairIdx_mod_two]
-      split_ifs <;> norm_num
+      split_ifs <;> first | contradiction | norm_num
     · have hji : j ≠ i := Ne.symm hij
       simp [hij, hji]
   · intro m _ hm
@@ -69,7 +69,7 @@ theorem stdSymplecticJ_skew (k : ℕ) :
   by_cases h : i = pairIdx j
   · subst h
     simp only [↓reduceIte, pairIdx_involutive, pairIdx_mod_two]
-    split_ifs <;> norm_num
+    split_ifs <;> first | contradiction | norm_num
   · have h2 : j ≠ pairIdx i := by
       intro hj
       apply h
