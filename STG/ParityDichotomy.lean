@@ -20,13 +20,27 @@ def pairIdx {k : ℕ} (i : Fin (2 * k)) : Fin (2 * k) :=
   else
     ⟨i.val - 1, by omega⟩
 
+lemma pairIdx_val {k : ℕ} (i : Fin (2 * k)) :
+    (pairIdx i).val = if i.val % 2 = 0 then i.val + 1 else i.val - 1 := by
+  unfold pairIdx
+  split_ifs <;> rfl
+
+lemma pairIdx_involutive {k : ℕ} (i : Fin (2 * k)) :
+    pairIdx (pairIdx i) = i := by
+  ext
+  simp only [pairIdx_val]
+  split_ifs <;> omega
+
+lemma pairIdx_mod_two {k : ℕ} (i : Fin (2 * k)) :
+    (pairIdx i).val % 2 = if i.val % 2 = 0 then 1 else 0 := by
+  rw [pairIdx_val]
+  split_ifs <;> omega
+
 /-- `2k × 2k` 标准块对角反对称复结构矩阵 `J_{2k}`（每块为 `[[0, -1], [1, 0]]`）。 -/
 def stdSymplecticJ (k : ℕ) : Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ :=
   Matrix.of fun i j =>
-    if i.val / 2 = j.val / 2 then
-      if i.val % 2 = 0 ∧ j.val % 2 = 1 then -1
-      else if i.val % 2 = 1 ∧ j.val % 2 = 0 then 1
-      else 0
+    if j = pairIdx i then
+      if i.val % 2 = 0 then -1 else 1
     else 0
 
 /-- 标准辛矩阵平方等于负单位阵：`J_{2k} * J_{2k} = -1`。 -/
@@ -35,34 +49,15 @@ theorem stdSymplecticJ_sq (k : ℕ) :
   ext i j
   simp only [Matrix.mul_apply, Matrix.neg_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single (pairIdx i)]
-  · simp only [stdSymplecticJ, pairIdx, Matrix.of_apply]
-    by_cases hi : i.val % 2 = 0
-    · by_cases hij : i = j
-      · subst hij
-        simp only [hi, dite_true, ↓reduceIte]
-        have h1 : i.val / 2 = (i.val + 1) / 2 := by omega
-        have h2 : (i.val + 1) % 2 = 1 := by omega
-        simp [h1, h2, hi]
-      · simp only [hi, dite_true, if_neg hij, neg_zero]
-        have hne : i.val ≠ j.val := fun h => hij (Fin.ext h)
-        split_ifs <;> first | norm_num | omega
-    · by_cases hij : i = j
-      · subst hij
-        have hi1 : i.val % 2 = 1 := by omega
-        simp only [hi, dite_false, ↓reduceIte]
-        have h1 : i.val / 2 = (i.val - 1) / 2 := by omega
-        have h2 : (i.val - 1) % 2 = 0 := by omega
-        simp [h1, h2, hi1]
-      · simp only [hi, dite_false, if_neg hij, neg_zero]
-        have hne : i.val ≠ j.val := fun h => hij (Fin.ext h)
-        split_ifs <;> first | norm_num | omega
+  · simp only [stdSymplecticJ, Matrix.of_apply, ↓reduceIte, pairIdx_involutive]
+    by_cases hij : i = j
+    · subst hij
+      simp only [↓reduceIte, pairIdx_mod_two]
+      split_ifs <;> norm_num
+    · have hji : j ≠ i := Ne.symm hij
+      simp [hij, hji]
   · intro m _ hm
-    have h0 : stdSymplecticJ k i m = 0 := by
-      simp only [stdSymplecticJ, Matrix.of_apply]
-      have hne : m.val ≠ (pairIdx i).val := fun h => hm (Fin.ext h)
-      simp only [pairIdx] at hne
-      split_ifs at hne ⊢ <;> first | rfl | omega
-    rw [h0, zero_mul]
+    simp [stdSymplecticJ, hm]
   · intro h
     exact absurd (Finset.mem_univ (pairIdx i)) h
 
@@ -71,7 +66,15 @@ theorem stdSymplecticJ_skew (k : ℕ) :
     (stdSymplecticJ k)ᵀ = -stdSymplecticJ k := by
   ext i j
   simp only [Matrix.transpose_apply, Matrix.neg_apply, stdSymplecticJ, Matrix.of_apply]
-  split_ifs <;> first | norm_num | omega
+  by_cases h : i = pairIdx j
+  · subst h
+    simp only [↓reduceIte, pairIdx_involutive, pairIdx_mod_two]
+    split_ifs <;> norm_num
+  · have h2 : j ≠ pairIdx i := by
+      intro hj
+      apply h
+      rw [hj, pairIdx_involutive]
+    simp [h, h2]
 
 /-- 强化版充要刻画：`M_n(ℝ)` 存在反对称全局复结构 `J^2 = -1 ∧ Jᵀ = -J` 当且仅当 `n` 为偶数。 -/
 theorem exists_skew_complex_structure_iff_even (n : ℕ) :
