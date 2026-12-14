@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, concrete matrix-realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-obstruction, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 7 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、有限维实矩阵构造与显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。所有模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、奇偶维数障碍、具体存在性构造与显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 7 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -68,6 +68,26 @@ Explicit inverse of $M = E - P$ over an arbitrary field $K$ / 任意域 $K$ 上 
 | `STG.involution_sub_inv` / `inv_apply` | Explicit matrix and entrywise inverse $[(E - P)^{-1}]_{ij} = (n - 1)^{-1} - P_{ij}$ under $P^2=I, EP=PE=E$ / 矩阵与逐元显式逆主定理 |
 | `STG.perm_involution_sub_inv_apply` | Unconditional corollary for any involutive permutation $\sigma \in S_n$ ($\sigma^2 = \mathrm{id}$) / 任意对合置换矩阵的无条件显式逆推论 |
 
+### 6. `STG.ParityObstruction`
+Odd-dimensional complex-structure obstruction and forced dark-sector necessity in $M_n(\mathbb{R})$ / 奇数维实矩阵空间的复结构障碍、反对称奇异性与暗区必然性定理：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.odd_dim_no_complex_structure` | No real $n\times n$ matrix satisfies $J^2 = -I_n$ when $n$ is odd / 奇数维实矩阵空间不存在全局复结构 $J^2 = -I_n$ |
+| `STG.odd_dim_skew_det_zero` | Every odd-dimensional real skew-symmetric matrix has $\det J = 0$ / 奇数维实反对称矩阵行列式必为零 |
+| `STG.odd_dim_forced_dark_sector` | Any odd-dimensional real-matrix `SpectralPackage` necessarily has $P_{\mathrm{dark}} \neq 0$ / 任意奇数维实矩阵谱包必然具有非平凡暗通道 $P_{\mathrm{dark}} \neq 0$ |
+| `STG.zero_dark_sector_forces_even_dim` | Dual form: $P_{\mathrm{dark}} = 0$ forces the ambient dimension $n$ to be even / 对偶形式：无暗通道强制空间维数为偶数 |
+| `STG.odd_dim_spectral_J_sq_ne_neg_one` | Global $J^2 \neq -1$ for every odd-dimensional real-matrix `SpectralPackage` / 奇数维实矩阵谱包全局 $J^2 = -1$ 恒不成立 |
+
+### 7. `STG.KricheverRealization`
+Rational Calogero-Moser instantiation of `FayEllipticKernel K` over an arbitrary field $K$ / 任意域 $K$ 上 3 粒子有理 Calogero-Moser 核的 `FayEllipticKernel` 存在性见证：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.wp_rat_symm` / `fay_*_rat` | Purely algebraic verification of all 6 rational Fay / Weierstrass identities ($g_2 = g_3 = c_q = 0$) / 有理退化极限下全部 6 条 Fay 与 Weierstrass 恒等式的纯代数证明 |
+| `STG.rationalCMKernel` | Non-vacuous `FayEllipticKernel K` instance for any injective 3-particle configuration $q$ and $z \neq 0$ / 任意单射三粒子构型与 $z \neq 0$ 下的 `FayEllipticKernel` 实例构造 |
+| `STG.rationalCM_lax_and_discriminant` | Automatic inheritance of $\dot{L} = [L, M]$ and $\pm 108\gamma^6 z^{-6}$ cubic discriminant cancellation / 自动继承 $3\times 3$ Lax 方程与三次判别式最高阶项精确抵消 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -83,7 +103,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.2.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -110,7 +130,9 @@ stg_lean/
 │   ├── AlgebraClosure.lean         # SpectralPackage, M_q closure, dark decoupling, J-teleportation
 │   ├── KricheverAlgebraic.lean     # 3x3 elliptic CM Lax pair & cubic discriminant cancellation
 │   ├── SpectralRealization.lean    # 5D q=2 real-matrix SpectralPackage & dark-channel witness
-│   └── InvolutionInverse.lean      # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
+│   ├── InvolutionInverse.lean      # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
+│   ├── ParityObstruction.lean      # Odd-dim complex-structure obstruction & forced dark sector
+│   └── KricheverRealization.lean   # Rational 3-particle CM instantiation of FayEllipticKernel
 ├── lakefile.lean                   # Lake package configuration (package STG)
 ├── lake-manifest.json              # Locked Mathlib & dependency revisions
 └── lean-toolchain                  # leanprover/lean4:v4.37.0-rc2
