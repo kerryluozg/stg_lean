@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, shift-defect, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 9 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, shift-defect, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 10 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆可积系统、奇偶维数充要刻画、支撑移位与边界缺陷代数、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 9 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、支撑移位与边界缺陷代数、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 10 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -107,6 +107,15 @@ Support-shift operators $\tau_+, \tau_-$ and rank-1 boundary defect algebra over
 | `STG.tauMinus_mul_tauPlus` | Suture-cut defect law $\tau_- \tau_+ = I - E_{0, 0}$ (initial rank-1 boundary defect) / 缝合-截断缺陷律（首位秩-1 边界缺陷） |
 | `STG.tau_commutator_boundary_defect` | Boundary commutator law $[\tau_+, \tau_-] = E_{0,0} - E_{n-1, n-1}$ (bulk commutativity, defects localized on boundaries) / 交换子边界缺陷定理：内部完全对易、缺陷仅驻留两端边界 |
 
+### 10. `STG.TrigCMRealization`
+Non-degenerate ($g_2 = 4/3 \neq 0, g_3 = -8/27 \neq 0$) trigonometric/hyperbolic CM instantiation of `FayEllipticKernel K` in multiplicative coordinates / 任意特征非 2、非 3 域上乘法坐标下的非退化三角/双曲 3 粒子 CM 核存在性见证：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.wp_trig_symm` / `fay_*_trig` / `weierstrass_z_trig` | Purely algebraic verification of all 6 multiplicative-coordinate Fay / Weierstrass identities without transcendental functions / 无需超越函数，纯代数证明全部 6 条乘法坐标 Fay 与 Weierstrass 恒等式 |
+| `STG.trigCMKernel` | Non-vacuous `FayEllipticKernel K` instance with non-zero modular invariants $g_2 = 4/3, g_3 = -8/27$ / 具有非零模不变量 $g_2 = 4/3, g_3 = -8/27$ 的非空 `FayEllipticKernel` 实例 |
+| `STG.trigCM_lax_and_nondegenerate` | Explicit proof of $g_2 \neq 0, g_3 \neq 0$ and automatic inheritance of the $3\times 3$ Lax equation $\dot{L} = [L, M]$ / 显式证明模不变量非退化并自动继承 $3\times 3$ Lax 方程 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -122,7 +131,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.3.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -154,7 +163,8 @@ stg_lean/
 │   ├── ParityObstruction.lean      # Odd-dim complex-structure obstruction & forced dark sector
 │   ├── KricheverRealization.lean   # Rational 3-particle CM instantiation of FayEllipticKernel
 │   ├── ParityDichotomy.lean        # Even-dim symplectic J_{2k} & exact iff characterization
-│   └── TauShiftDefect.lean         # Support-shift operators τ± & rank-1 boundary defect algebra
+│   ├── TauShiftDefect.lean         # Support-shift operators τ± & rank-1 boundary defect algebra
+│   └── TrigCMRealization.lean      # Non-degenerate trigonometric 3-particle CM kernel (g₂, g₃ ≠ 0)
 ├── lakefile.lean                   # Lake package configuration (package STG)
 ├── lake-manifest.json              # Locked Mathlib & dependency revisions
 └── lean-toolchain                  # leanprover/lean4:v4.37.0-rc2
