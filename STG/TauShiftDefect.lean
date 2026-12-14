@@ -51,7 +51,7 @@ theorem tauPlus_mul_tauMinus {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
       simp only [h_im, ↓reduceIte, one_mul, h_ne_last, false_and, sub_zero]
       by_cases hij : i = j
       · subst hij
-        simp [m]
+        simp [h_im]
       · have hne : j.val + 1 ≠ m.val := by
           intro h
           apply hij
@@ -65,12 +65,14 @@ theorem tauPlus_mul_tauMinus {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
       simp [hne]
     · intro h
       exact absurd (Finset.mem_univ m) h
-  · have h_last : i = ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ := by
-      exact Fin.ext (by omega)
+  · have hi_lt := i.isLt
+    have h_last : i = ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ :=
+      Fin.ext (by omega)
     have hsum : ∑ k : Fin n, (if i.val + 1 = k.val then (1 : K) else 0) *
         (if j.val + 1 = k.val then (1 : K) else 0) = 0 := by
       apply Finset.sum_eq_zero
       intro k _
+      have hk_lt := k.isLt
       have hne : i.val + 1 ≠ k.val := by omega
       simp [hne]
     rw [hsum]
@@ -91,7 +93,8 @@ theorem tauMinus_mul_tauPlus {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
   simp only [Matrix.mul_apply, Matrix.sub_apply, Matrix.one_apply,
     tauPlus, tauMinus, boundaryProj, Matrix.of_apply]
   by_cases hi : 0 < i.val
-  · let m : Fin n := ⟨i.val - 1, by omega⟩
+  · have hi_lt := i.isLt
+    let m : Fin n := ⟨i.val - 1, by omega⟩
     rw [Finset.sum_eq_single m]
     · have h_mi : m.val + 1 = i.val := by dsimp [m]; omega
       have h_ne_zero : i ≠ ⟨0, hn⟩ := by
@@ -101,11 +104,8 @@ theorem tauMinus_mul_tauPlus {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
       simp only [h_mi, ↓reduceIte, one_mul, h_ne_zero, false_and, sub_zero]
       by_cases hij : i = j
       · subst hij
-        simp [h_mi]
-      · have hne : m.val + 1 ≠ j.val := by
-          intro h
-          apply hij
-          exact Fin.ext (by omega)
+        simp
+      · have hne : i.val ≠ j.val := fun h => hij (Fin.ext h)
         simp [hij, hne]
     · intro k _ hk
       have hne : k.val + 1 ≠ i.val := by
@@ -115,8 +115,8 @@ theorem tauMinus_mul_tauPlus {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
       simp [hne]
     · intro h
       exact absurd (Finset.mem_univ m) h
-  · have h_zero : i = ⟨0, hn⟩ := by
-      exact Fin.ext (by omega)
+  · have h_zero : i = ⟨0, hn⟩ :=
+      Fin.ext (by omega)
     have hsum : ∑ k : Fin n, (if k.val + 1 = i.val then (1 : K) else 0) *
         (if k.val + 1 = j.val then (1 : K) else 0) = 0 := by
       apply Finset.sum_eq_zero
