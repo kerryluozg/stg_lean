@@ -98,7 +98,7 @@ theorem periodicLaplacian_sub_dirichlet {n : ℕ} (hn : 0 < n) (K : Type*) [Comm
   unfold periodicLaplacian dirichletLaplacian cyclicShift
   rw [Matrix.transpose_add, tauPlus_transpose]
   ext i j
-  simp [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply]
+  simp [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, two_smul]
   ring
 
 end STG
