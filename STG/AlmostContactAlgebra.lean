@@ -59,7 +59,7 @@ lemma oddPairIdx_eq_reeb_iff {k : ℕ} (i : Fin (2 * k + 1)) :
     exact Fin.ext (by dsimp [reebIdx]; split_ifs at hv <;> omega)
   · intro h
     subst h
-    exact Fin.ext (by rw [oddPairIdx_val]; dsimp [reebIdx]; split_ifs <;> omega)
+    simp [oddPairIdx, reebIdx]
 
 lemma oddPairIdx_mod_two {k : ℕ} {i : Fin (2 * k + 1)} (hi : i ≠ reebIdx k) :
     (oddPairIdx i).val % 2 = if i.val % 2 = 0 then 1 else 0 := by

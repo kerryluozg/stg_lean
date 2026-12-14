@@ -71,8 +71,8 @@ theorem one_sub_tauPlus_mul_one_sub_tauMinus {n : ℕ} (hn : 0 < n) (K : Type*) 
   have h : (1 - tauPlus n K) * (1 - tauMinus n K) =
       1 - tauPlus n K - tauMinus n K + tauPlus n K * tauMinus n K := by
     noncomm_ring
-  rw [h, tauPlus_mul_tauMinus hn K]
-  noncomm_ring
+  rw [h, tauPlus_mul_tauMinus hn K, ← one_add_one_eq_two]
+  abel
 
 /-- Neumann 拉普拉斯与单边因式分解的精确关系：`-Δ_N = (I - τ₊)(I - τ₋) - E_{0,0}`。 -/
 theorem neumannLaplacian_eq_factor_sub {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
@@ -95,8 +95,8 @@ theorem diffOp_transpose_mul_diffOp {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing
         - tauPlus n K + 1 - E_last + E_last * tauPlus n K - E_last + E_last * E_last := by
     noncomm_ring
   rw [hexp, tauMinus_mul_tauPlus hn K, tauMinus_mul_boundaryProj_last hn K,
-    boundaryProj_last_mul_tauPlus hn K, boundaryProj_sq]
-  noncomm_ring
+    boundaryProj_last_mul_tauPlus hn K, boundaryProj_sq, ← one_add_one_eq_two]
+  abel
 
 lemma tauPlus_mulVec_const {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] (i : Fin n) :
     (tauPlus n K).mulVec (fun _ => 1) i =
@@ -179,8 +179,7 @@ theorem dirichletLaplacian_mulVec_const {n : ℕ} (hn : 0 < n) (K : Type*) [Comm
     rw [← one_add_one_eq_two, Matrix.add_mulVec, Pi.add_apply, Matrix.one_mulVec]
     ring
   rw [h2]
-  by_cases h0 : i = ⟨0, hn⟩ <;> by_cases h1 : i = ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ <;>
-    simp [h0, h1] <;> ring
+  split_ifs <;> ring
 
 /-- Neumann 常向量零漏流定理：`Δ_N · 1 = 0`（常向量落在 Neumann 拉普拉斯核中）。 -/
 theorem neumannLaplacian_mulVec_const {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] :
