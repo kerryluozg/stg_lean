@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Kähler-cone, shift-defect, periodic-suture, discrete-Laplacian, Green-inverse, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 16 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Kähler-cone, shift-defect, periodic-suture, discrete/circulant-Laplacian, Green-inverse, non-Hermitian gauge-obstruction, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 18 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Kähler 锥复化、支撑移位与边界缺陷代数、周期边界缝合、离散拉普拉斯因式分解与格林函数显式逆、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 16 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Kähler 锥复化、支撑移位与边界缺陷代数、周期边界缝合、离散/周期拉普拉斯因式分解与格林函数显式逆、非厄米 Hatano–Nelson 规范对称化与周期边界障碍、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 18 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -176,6 +176,28 @@ Periodic boundary suture $C = \tau_+ + E_{n-1,0}$, orthogonality, zero commutato
 | `STG.cyclicShift_commutator_zero` | Zero commutator $[C, C^\top] = 0$ / 周期缝合零交换子定理 |
 | `STG.cyclicShift_pow_apply` / `cyclicShift_pow_n_eq_one` | Entrywise $k$-step cyclic shift $[C^k]_{ij} = \delta_{(i+k)\bmod n, j}$ and exact order $C^n = I$ / $k$ 步循环移位逐元公式与精确阶数 $C^n = I$ |
 
+### 17. `STG.PeriodicLaplacian`
+Periodic (circulant) discrete Laplacian $\Delta_P = C + C^\top - 2I$, symmetric factorization, translation invariance, and rank-2 suture difference / 周期离散拉普拉斯、对称因式分解、平移不变对易律与秩-2 边界缝合差：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.periodicLaplacian` / `periodicLaplacian_transpose` | Circulant Laplacian $\Delta_P = C + C^\top - 2I$ and symmetry $\Delta_P^\top = \Delta_P$ / 周期拉普拉斯算子定义与对称性 |
+| `STG.periodicLaplacian_factorization` | Symmetric difference factorization $(I - C)^\top(I - C) = -\Delta_P$ / 对称差分因式分解 |
+| `STG.cyclicShift_comm_periodicLaplacian` | Translation-invariance commutativity $C \Delta_P = \Delta_P C$ / 与循环移位算子的精确对易律 |
+| `STG.periodicLaplacian_mulVec_const` | Periodic zero boundary leakage $\Delta_P \mathbf{1} = 0$ / 周期边界常向量零漏流定理 |
+| `STG.periodicLaplacian_sub_dirichlet` | Exact rank-2 suture difference $\Delta_P - \Delta_D = E_{n-1,0} + E_{n-1,0}^\top$ / 与 Dirichlet 拉普拉斯的精确秩-2 边界缝合差 |
+
+### 18. `STG.AsymmetricShiftGauge`
+Exponential gauge transformation $S(r) = \operatorname{diag}(r^0, \dots, r^{n-1})$, Hatano–Nelson OBC symmetrization, and PBC gauge obstruction / 指数对角规范变换、开放边界 Hatano–Nelson 对称化定理与周期边界规范障碍：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.gaugeDiag` / `gaugeDiag_mul_inv` / `gaugeDiag_inv_mul` | Exponential gauge matrix $S(r) = \operatorname{diag}(r^0, \dots, r^{n-1})$ and two-sided inverse $S(r)^{-1} = S(r^{-1})$ ($r \neq 0$) / 指数对角规范矩阵定义与左右逆 |
+| `STG.gauge_conj_tauPlus` / `gauge_conj_tauMinus` | Open-boundary shift conjugation $S(r)^{-1} \tau_+ S(r) = r \tau_+$ and $S(r)^{-1} \tau_- S(r) = r^{-1} \tau_-$ / 开放边界移位算子规范变换律 |
+| `STG.obc_hatano_nelson_symmetrization` | OBC Hatano–Nelson symmetrization $S(r)^{-1}(\tau_+ + r^2 \tau_-)S(r) = r(\tau_+ + \tau_-)$ / 开放边界 Hatano–Nelson 相似对称化定理 |
+| `STG.pbc_cyclicShift_gauge_obstruction` | PBC gauge obstruction $S(r)^{-1} C S(r) = r \tau_+ + r^{-(n-1)} E_{n-1,0}$ / 周期边界跨缝合规范障碍定理 |
+| `STG.pbc_cyclicShift_gauge_compatible_iff` | Exact compatibility equivalence: $S(r)^{-1} C S(r) = r C \iff r^n = 1$ / 周期规范相容精确充要刻画 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -191,7 +213,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone --branch v0.5.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.6.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -230,7 +252,9 @@ stg_lean/
 │   ├── DiscreteLaplacianDefect.lean # Discrete Laplacians, DᵀD = -Δ_N factorization, boundary leakage
 │   ├── DiscreteGreenInverse.lean    # Explicit 1D discrete Green's function inverse (-Δ_D)⁻¹ = G & positivity
 │   ├── ContactConeLift.lean         # Projection decomposition, φ³ + φ = 0, Kähler cone lift J_cone² = -I
-│   └── PeriodicShiftClosure.lean    # Periodic suture C = τ₊ + E_{n-1,0}, orthogonality, C^n = I
+│   ├── PeriodicShiftClosure.lean    # Periodic suture C = τ₊ + E_{n-1,0}, orthogonality, C^n = I
+│   ├── PeriodicLaplacian.lean       # Circulant Laplacian Δ_P, (I-C)ᵀ(I-C) = -Δ_P, rank-2 suture diff
+│   └── AsymmetricShiftGauge.lean    # Exponential gauge S(r), Hatano-Nelson OBC symmetrization, PBC obstruction
 ├── lakefile.lean                    # Lake package configuration (package STG)
 ├── lake-manifest.json               # Locked Mathlib & dependency revisions
 └── lean-toolchain                   # leanprover/lean4:v4.37.0-rc2
