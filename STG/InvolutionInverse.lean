@@ -38,7 +38,7 @@ theorem involution_sub_mul_right {n : ℕ} {K : Type*} [Field K]
             - allOnes n K * P
             - ((n : K) - 1)⁻¹ • (P * allOnes n K)
             + P * P := by
-          simp only [sub_mul, mul_sub, mul_smul_comm, smul_mul_assoc]
+          simp only [sub_mul, mul_sub, Matrix.mul_smul, Matrix.smul_mul]
           abel
     _ = ((n : K) - 1)⁻¹ • ((n : K) • allOnes n K)
             - allOnes n K
@@ -46,7 +46,7 @@ theorem involution_sub_mul_right {n : ℕ} {K : Type*} [Field K]
             + 1 := by
           rw [allOnes_mul_allOnes, hEP, hPE, hP2]
     _ = (((n : K) - 1)⁻¹ * (n : K) - 1 - ((n : K) - 1)⁻¹) • allOnes n K + 1 := by
-          rw [smul_smul, sub_smul, sub_smul, one_smul]
+          simp only [smul_smul, sub_smul, one_smul]
     _ = 0 • allOnes n K + 1 := by rw [hcoeff]
     _ = 1 := by simp
 
@@ -67,7 +67,7 @@ theorem involution_sub_mul_left {n : ℕ} {K : Type*} [Field K]
             - ((n : K) - 1)⁻¹ • (allOnes n K * P)
             - P * allOnes n K
             + P * P := by
-          simp only [sub_mul, mul_sub, mul_smul_comm, smul_mul_assoc]
+          simp only [sub_mul, mul_sub, Matrix.mul_smul, Matrix.smul_mul]
           abel
     _ = ((n : K) - 1)⁻¹ • ((n : K) • allOnes n K)
             - ((n : K) - 1)⁻¹ • allOnes n K
@@ -75,7 +75,7 @@ theorem involution_sub_mul_left {n : ℕ} {K : Type*} [Field K]
             + 1 := by
           rw [allOnes_mul_allOnes, hEP, hPE, hP2]
     _ = (((n : K) - 1)⁻¹ * (n : K) - ((n : K) - 1)⁻¹ - 1) • allOnes n K + 1 := by
-          rw [smul_smul, sub_smul, sub_smul, one_smul]
+          simp only [smul_smul, sub_smul, one_smul]
     _ = 0 • allOnes n K + 1 := by rw [hcoeff]
     _ = 1 := by simp
 
