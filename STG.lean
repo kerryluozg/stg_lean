@@ -10,3 +10,4 @@ import STG.TauShiftDefect
 import STG.TrigCMRealization
 import STG.TauNilpotency
 import STG.AlmostContactAlgebra
+import STG.DiscreteLaplacianDefect
