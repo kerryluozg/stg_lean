@@ -46,7 +46,7 @@ theorem involution_sub_mul_right {n : ℕ} {K : Type*} [Field K]
             + 1 := by
           rw [allOnes_mul_allOnes, hEP, hPE, hP2]
     _ = (((n : K) - 1)⁻¹ * (n : K) - 1 - ((n : K) - 1)⁻¹) • allOnes n K + 1 := by
-          simp only [smul_smul, sub_smul, one_smul]
+          ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
     _ = 0 • allOnes n K + 1 := by rw [hcoeff]
     _ = 1 := by simp
 
@@ -75,7 +75,7 @@ theorem involution_sub_mul_left {n : ℕ} {K : Type*} [Field K]
             + 1 := by
           rw [allOnes_mul_allOnes, hEP, hPE, hP2]
     _ = (((n : K) - 1)⁻¹ * (n : K) - ((n : K) - 1)⁻¹ - 1) • allOnes n K + 1 := by
-          simp only [smul_smul, sub_smul, one_smul]
+          ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
     _ = 0 • allOnes n K + 1 := by rw [hcoeff]
     _ = 1 := by simp
 
