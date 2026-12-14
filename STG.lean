@@ -14,3 +14,4 @@ import STG.DiscreteLaplacianDefect
 import STG.DiscreteGreenInverse
 import STG.ContactConeLift
 import STG.PeriodicShiftClosure
+import STG.PeriodicLaplacian
