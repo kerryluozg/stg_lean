@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, shift-defect, discrete-Laplacian, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 13 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Kähler-cone, shift-defect, periodic-suture, discrete-Laplacian, Green-inverse, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 16 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构、支撑移位与边界缺陷代数、离散拉普拉斯因式分解、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 13 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Kähler 锥复化、支撑移位与边界缺陷代数、周期边界缝合、离散拉普拉斯因式分解与格林函数显式逆、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 16 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -146,6 +146,36 @@ Discrete Dirichlet/Neumann Laplacians, symmetric difference factorization, and b
 | `STG.diffOp_transpose_mul_diffOp` | Exact symmetric factorization $D^\top D = -\Delta_N$ for $D = \tau_+ - I + E_{n-1,n-1}$ / 前向差分算子的精确对称因式分解 $D^\top D = -\Delta_N$ |
 | `STG.dirichletLaplacian_mulVec_const` / `neumannLaplacian_mulVec_const` | Boundary leakage laws: $\Delta_D \mathbf{1} = -(e_0 + e_{n-1})$ and $\Delta_N \mathbf{1} = 0$ / 常向量漏流定理：Dirichlet 漏流严格驻留两端，Neumann 零漏流 |
 
+### 14. `STG.DiscreteGreenInverse`
+Explicit 1D discrete Green's function inverse for $-\Delta_D$ and strict positivity / 一维离散格林函数矩阵、Dirichlet 负拉普拉斯显式逆与严格正性：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.discreteGreen` / `discreteGreen_transpose` | Symmetric 1D discrete Green's matrix $G_{ij} = \frac{(\min(i,j)+1)(n-\max(i,j))}{n+1}$ with $G^\top = G$ / 对称一维离散格林函数矩阵定义与转置不变性 |
+| `STG.neg_dirichletLaplacian_mul_green` / `green_mul_neg_dirichletLaplacian` | Two-sided inverse identities $(-\Delta_D)G = I$ and $G(-\Delta_D) = I$ when $(n+1 : K) \neq 0$ / 左右逆直接验证 |
+| `STG.neg_dirichletLaplacian_inv` | Explicit matrix inverse $(-\Delta_D)^{-1} = G$ over any field with $(n+1 : K) \neq 0$ / 显式矩阵逆主定理 |
+| `STG.discreteGreen_pos` | Strict entrywise positivity $\forall i, j,\; G_{ij} > 0$ over $\mathbb{R}$ (discrete maximum principle kernel) / 实数域上的严格正性（离散极值原理内核） |
+
+### 15. `STG.ContactConeLift`
+Almost-contact horizontal/vertical projection decomposition, Yano $f$-structure identity, and Sasakian/Kähler cone lift / 几乎切触投影分解、Yano $f$-结构三次恒等式与 Sasakian/Kähler 锥复化：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.AlmostContactStructure.proj_decomp` | Orthogonal idempotent decomposition for $P_V = \xi\otimes\eta$ and $P_H = I - \xi\otimes\eta$ / Reeb 垂直与水平切触分布的正交幂等分解 |
+| `STG.AlmostContactStructure.phi_cube_add_phi` | Yano $f$-structure cubic identity $\phi^3 + \phi = 0$ / Yano $f$-结构三次特征恒等式 |
+| `STG.AlmostContactStructure.coneJ` / `coneJ_sq` | Canonical $(n+1)$-dimensional cone complexification $J_{\mathrm{cone}}^2 = -I_{n+1}$ / 典范 $n+1$ 维锥复化算子及全局复结构主定理 |
+| `STG.AlmostContactStructure.coneJ_skew` | Skew-symmetry preservation $J_{\mathrm{cone}}^\top = -J_{\mathrm{cone}}$ when $\phi^\top = -\phi$ and $\xi = \eta$ / 代数 Kähler 锥反对称保持律 |
+
+### 16. `STG.PeriodicShiftClosure`
+Periodic boundary suture $C = \tau_+ + E_{n-1,0}$, orthogonality, zero commutator, and cyclic group order / 周期边界单秩-1 缝合、正交循环移位、零交换子与精确阶数 $C^n = I$：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.cyclicShift` / `cyclicShift_apply` | Cyclic shift $C = \tau_+ + E_{n-1,0}$ and entrywise characterization $C_{ij} = \delta_{\mathrm{next}(i), j}$ / 周期边界循环移位算子定义与逐元刻画 |
+| `STG.cyclicShift_mul_transpose` / `cyclicShift_transpose_mul` | Exact orthogonality $CC^\top = I$ and $C^\top C = I$ (all boundary defects eliminated) / 精确左右正交性（首末位边界缺陷完全消除） |
+| `STG.cyclicShift_commutator_zero` | Zero commutator $[C, C^\top] = 0$ / 周期缝合零交换子定理 |
+| `STG.cyclicShift_pow_apply` / `cyclicShift_pow_n_eq_one` | Entrywise $k$-step cyclic shift $[C^k]_{ij} = \delta_{(i+k)\bmod n, j}$ and exact order $C^n = I$ / $k$ 步循环移位逐元公式与精确阶数 $C^n = I$ |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -161,7 +191,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone --branch v0.4.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.5.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -197,7 +227,10 @@ stg_lean/
 │   ├── TrigCMRealization.lean       # Non-degenerate trigonometric 3-particle CM kernel (g₂, g₃ ≠ 0)
 │   ├── TauNilpotency.lean           # τ± power laws, exact nilpotency index, Toeplitz zero-trace
 │   ├── AlmostContactAlgebra.lean    # Odd-dim almost contact metric structure (φ, ξ, η)
-│   └── DiscreteLaplacianDefect.lean # Discrete Laplacians, DᵀD = -Δ_N factorization, boundary leakage
+│   ├── DiscreteLaplacianDefect.lean # Discrete Laplacians, DᵀD = -Δ_N factorization, boundary leakage
+│   ├── DiscreteGreenInverse.lean    # Explicit 1D discrete Green's function inverse (-Δ_D)⁻¹ = G & positivity
+│   ├── ContactConeLift.lean         # Projection decomposition, φ³ + φ = 0, Kähler cone lift J_cone² = -I
+│   └── PeriodicShiftClosure.lean    # Periodic suture C = τ₊ + E_{n-1,0}, orthogonality, C^n = I
 ├── lakefile.lean                    # Lake package configuration (package STG)
 ├── lake-manifest.json               # Locked Mathlib & dependency revisions
 └── lean-toolchain                   # leanprover/lean4:v4.37.0-rc2

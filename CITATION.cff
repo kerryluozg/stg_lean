@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use or reference this Lean 4 formalization in your research, please cite it as below."
 type: software
 title: "STG: Lean 4 Formalization of Sparse Tau Geometry"
-version: "0.4.0"
+version: "0.5.0"
 date-released: "2026-12-14"
 url: "https://github.com/kerryluozg/stg_lean"
 repository-code: "https://github.com/kerryluozg/stg_lean"
@@ -11,12 +11,14 @@ authors:
     given-names: "Zong"
 abstract: >-
   Machine-verified Lean 4 (v4.37.0-rc2) and Mathlib 4 formalization of core
-  algebraic, integrable-system, parity-dichotomy, almost-contact, shift-defect,
-  discrete-Laplacian, concrete realization, and explicit-inverse theorems in
-  Sparse Tau Geometry (STG). All thirteen modules (TierACore, AlgebraClosure,
-  KricheverAlgebraic, SpectralRealization, InvolutionInverse, ParityObstruction,
+  algebraic, integrable-system, parity-dichotomy, almost-contact, Kahler-cone,
+  shift-defect, periodic-suture, discrete-Laplacian, Green-inverse, concrete
+  realization, and explicit-inverse theorems in Sparse Tau Geometry (STG). All
+  sixteen modules (TierACore, AlgebraClosure, KricheverAlgebraic,
+  SpectralRealization, InvolutionInverse, ParityObstruction,
   KricheverRealization, ParityDichotomy, TauShiftDefect, TrigCMRealization,
-  TauNilpotency, AlmostContactAlgebra, and DiscreteLaplacianDefect) compile with
+  TauNilpotency, AlmostContactAlgebra, DiscreteLaplacianDefect,
+  DiscreteGreenInverse, ContactConeLift, and PeriodicShiftClosure) compile with
   zero sorryAx and depend solely on Lean 4's standard foundational axioms
   [propext, Classical.choice, Quot.sound].
 keywords:
@@ -26,5 +28,5 @@ keywords:
   - "Sparse Tau Geometry"
   - "Calogero-Moser System"
   - "Almost Contact Geometry"
-  - "Discrete Laplacian"
+  - "Discrete Green Function"
   - "Matrix Algebra"
