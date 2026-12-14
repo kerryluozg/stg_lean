@@ -28,8 +28,8 @@ private lemma discreteGreen_eq_greenValInt (n : ℕ) (K : Type*) [Field K] (i j 
     discreteGreen n K i j = greenValInt n K (i.val : ℤ) (j.val : ℤ) := by
   simp only [discreteGreen, Matrix.of_apply, greenValInt]
   have hmax : max i.val j.val ≤ n := le_of_lt (max_lt i.isLt j.isLt)
-  have hmin : (min i.val j.val : ℤ) = min (i.val : ℤ) (j.val : ℤ) := Nat.cast_min i.val j.val
-  have hmax_eq : (max i.val j.val : ℤ) = max (i.val : ℤ) (j.val : ℤ) := Nat.cast_max i.val j.val
+  have hmin : ((min i.val j.val : ℕ) : ℤ) = min (i.val : ℤ) (j.val : ℤ) := Nat.cast_min i.val j.val
+  have hmax_eq : ((max i.val j.val : ℕ) : ℤ) = max (i.val : ℤ) (j.val : ℤ) := Nat.cast_max i.val j.val
   have h1 : (((min i.val j.val : ℕ) + 1 : K)) =
       ((min (i.val : ℤ) (j.val : ℤ) + 1 : ℤ) : K) := by
     rw [← hmin, Int.cast_add, Int.cast_natCast, Int.cast_one]
@@ -74,7 +74,7 @@ private lemma tauPlus_mul_discreteGreen (n : ℕ) (K : Type*) [Field K] (i j : F
     rw [Finset.sum_eq_single m]
     · simp only [tauPlus, Matrix.of_apply, show i.val + 1 = m.val from rfl, ↓reduceIte, one_mul]
       rw [discreteGreen_eq_greenValInt]
-      have hm : (m.val : ℤ) = (i.val : ℤ) + 1 := by dsimp [m]; omega
+      have hm : (m.val : ℤ) = (i.val : ℤ) + 1 := by dsimp [m]
       rw [hm]
     · intro k _ hk
       have hne : i.val + 1 ≠ k.val := fun h => hk (Fin.ext h.symm)
