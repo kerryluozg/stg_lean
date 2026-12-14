@@ -4,3 +4,4 @@ import STG.KricheverAlgebraic
 import STG.SpectralRealization
 import STG.InvolutionInverse
 import STG.ParityObstruction
+import STG.KricheverRealization
