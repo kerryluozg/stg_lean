@@ -12,3 +12,4 @@ import STG.TauNilpotency
 import STG.AlmostContactAlgebra
 import STG.DiscreteLaplacianDefect
 import STG.DiscreteGreenInverse
+import STG.ContactConeLift
