@@ -197,7 +197,8 @@ theorem jordan_identity {e x y : V} (he : L.isG1 e) (hx : L.isG1 x) (hy : L.isG1
     h3 _ (L.three_smul_commutator_zero hx he)
   have hact : L.jTriple x e (L.jTriple (L.jTriple x e x) e y) =
       L.jTriple (L.jTriple x e x) e (L.jTriple x e y) := by
-    unfold jTriple
+    change L.br (L.br x (L.θ e)) (L.br (L.br (L.jTriple x e x) (L.θ e)) y) =
+      L.br (L.br (L.jTriple x e x) (L.θ e)) (L.br (L.br x (L.θ e)) y)
     rw [L.br_deriv (L.br x (L.θ e)) (L.br (L.jTriple x e x) (L.θ e)) y,
       hcomm0, L.br_zero_left, zero_add]
   have hg1_xx : L.isG1 (L.jTriple x e x) := L.g1_closed hx he hx
