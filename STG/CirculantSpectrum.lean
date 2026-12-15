@@ -33,28 +33,37 @@ theorem cyclicShift_mulVec_fourierVec {n : ℕ} (hn : 0 < n) {K : Type*} [CommRi
     smul_eq_mul, fourierVec]
   by_cases hi : i.val + 1 < n
   · let j₀ : Fin n := ⟨i.val + 1, hi⟩
+    have hmain :
+        (if (i.val + 1) % n = j₀.val then (1 : K) else 0) * ω ^ j₀.val = ω * ω ^ i.val := by
+      have hmod : (i.val + 1) % n = j₀.val := Nat.mod_eq_of_lt hi
+      rw [if_pos hmod, one_mul]
+      exact (pow_succ' ω i.val).symm
     rw [Finset.sum_eq_single j₀]
-    · have hmod : (i.val + 1) % n = j₀.val := Nat.mod_eq_of_lt hi
-      simp [j₀, hmod, pow_succ']
+    · exact hmain
     · intro j _ hj
       have hjv : (i.val + 1) % n ≠ j.val := by
         rw [Nat.mod_eq_of_lt hi]
         exact fun h => hj (Fin.ext h.symm)
-      simp [hjv]
+      rw [if_neg hjv, zero_mul]
     · intro h
       exact absurd (Finset.mem_univ j₀) h
   · let j₀ : Fin n := ⟨0, hn⟩
     have hi_eq : i.val + 1 = n := by omega
+    have hmain :
+        (if (i.val + 1) % n = j₀.val then (1 : K) else 0) * ω ^ j₀.val = ω * ω ^ i.val := by
+      have hmod : (i.val + 1) % n = j₀.val := by
+        dsimp only [j₀]
+        rw [hi_eq, Nat.mod_self]
+      rw [if_pos hmod, one_mul]
+      dsimp only [j₀]
+      rw [pow_zero, ← pow_succ', hi_eq, hω]
     rw [Finset.sum_eq_single j₀]
-    · have hmod : (i.val + 1) % n = j₀.val := by simp [j₀, hi_eq]
-      have hpow : ω * ω ^ i.val = 1 := by
-        rw [← pow_succ', hi_eq, hω]
-      simp [j₀, hmod, hpow]
+    · exact hmain
     · intro j _ hj
       have hjv : (i.val + 1) % n ≠ j.val := by
         rw [hi_eq, Nat.mod_self]
         exact fun h => hj (Fin.ext h.symm)
-      simp [hjv]
+      rw [if_neg hjv, zero_mul]
     · intro h
       exact absurd (Finset.mem_univ j₀) h
 
@@ -92,7 +101,9 @@ lemma cyclicShift_pow_mulVec_fourierVec {n : ℕ} (hn : 0 < n) {K : Type*} [Comm
   | zero => simp [Matrix.one_mulVec]
   | succ k ih =>
     rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul,
-      cyclicShift_mulVec_fourierVec hn hω, smul_smul, pow_succ']
+      cyclicShift_mulVec_fourierVec hn hω, smul_smul]
+    congr 1
+    exact (pow_succ' ω k).symm
 
 /-- 任意循环矩阵的精确傅里叶特征值定理：
     `Circ(c) *ᵥ v_ω = (∑ k, c k * ω^k) • v_ω`（当 `ω^n = 1`）。 -/
@@ -121,12 +132,30 @@ theorem circulant_mul_comm {n : ℕ} (hn : 0 < n) {K : Type*} [CommRing K]
     (c d : Fin n → K) :
     circulant hn c * circulant hn d = circulant hn d * circulant hn c := by
   unfold circulant
-  rw [Finset.sum_mul]
-  simp_rw [Finset.mul_sum, smul_mul_smul_comm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  refine Finset.sum_congr rfl fun l _ => ?_
-  rw [mul_comm (c l) (d k), ← pow_add, add_comm l.val k.val, pow_add]
+  calc (∑ k : Fin n, c k • (cyclicShift hn K) ^ k.val) *
+          (∑ l : Fin n, d l • (cyclicShift hn K) ^ l.val)
+      = ∑ k : Fin n, ∑ l : Fin n,
+          (c k * d l) • ((cyclicShift hn K) ^ k.val * (cyclicShift hn K) ^ l.val) := by
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl fun k _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun l _ => ?_
+          exact smul_mul_smul_comm _ _ _ _
+    _ = ∑ l : Fin n, ∑ k : Fin n,
+          (c k * d l) • ((cyclicShift hn K) ^ k.val * (cyclicShift hn K) ^ l.val) :=
+          Finset.sum_comm
+    _ = ∑ l : Fin n, ∑ k : Fin n,
+          (d l * c k) • ((cyclicShift hn K) ^ l.val * (cyclicShift hn K) ^ k.val) := by
+          refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun k _ => ?_
+          rw [mul_comm (c k) (d l), ← pow_add, add_comm k.val l.val, pow_add]
+    _ = (∑ l : Fin n, d l • (cyclicShift hn K) ^ l.val) *
+          (∑ k : Fin n, c k • (cyclicShift hn K) ^ k.val) := by
+          symm
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl fun l _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun k _ => ?_
+          exact smul_mul_smul_comm _ _ _ _
 
 end STG
 
