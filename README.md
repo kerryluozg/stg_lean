@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Kähler-cone, shift-defect, periodic-suture, discrete/circulant-Laplacian, Green-inverse, non-Hermitian gauge-obstruction, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 18 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Sasakian/Kähler-cone, shift-defect, periodic-suture, discrete/circulant-Laplacian, Green-inverse, non-Hermitian gauge-obstruction, GBZ isospectrality, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 20 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Kähler 锥复化、支撑移位与边界缺陷代数、周期边界缝合、离散/周期拉普拉斯因式分解与格林函数显式逆、非厄米 Hatano–Nelson 规范对称化与周期边界障碍、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 18 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Sasakian/Kähler 锥复化、支撑移位与边界缺陷代数、周期边界缝合、离散/周期拉普拉斯因式分解与格林函数显式逆、非厄米 Hatano–Nelson 规范对称化、GBZ 扭曲边界等谱与趋肤局域化本征模、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 20 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -198,6 +198,28 @@ Exponential gauge transformation $S(r) = \operatorname{diag}(r^0, \dots, r^{n-1}
 | `STG.pbc_cyclicShift_gauge_obstruction` | PBC gauge obstruction $S(r)^{-1} C S(r) = r \tau_+ + r^{-(n-1)} E_{n-1,0}$ / 周期边界跨缝合规范障碍定理 |
 | `STG.pbc_cyclicShift_gauge_compatible_iff` | Exact compatibility equivalence: $S(r)^{-1} C S(r) = r C \iff r^n = 1$ / 周期规范相容精确充要刻画 |
 
+### 19. `STG.NonHermitianIsoSpectral`
+GBZ twisted-boundary gauge recovery, OBC/PBC characteristic-polynomial isospectrality, and non-Hermitian skin eigenmodes / 广义布里渊区扭曲边界规范消除、特征多项式等谱定理与非厄米趋肤局域化本征模构造：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.twistedCyclicShift` / `twistedCyclicShift_gauge_recovery` | Twisted cyclic shift $C_{\mathrm{twist}}(r) = \tau_+ + r^n E_{n-1,0}$ and exact recovery $S(r)^{-1} C_{\mathrm{twist}}(r) S(r) = r C$ / 扭曲循环移位算子与边界规范消除定理 |
+| `STG.twistedCyclicShift_transpose_gauge_recovery` | Transpose conjugation $S(r)^{-1} C_{\mathrm{twist}}(r^{-1})^\top S(r) = r^{-1} C^\top$ / 扭曲循环移位转置共轭律 |
+| `STG.obc_hatano_nelson_charpoly` | OBC real-spectrum reduction $\operatorname{charpoly}(\tau_+ + r^2\tau_-) = \operatorname{charpoly}(r(\tau_+ + \tau_-))$ / 开放边界 Hatano–Nelson 特征多项式实谱还原定理 |
+| `STG.gbz_twisted_pbc_charpoly` | GBZ twisted-PBC isospectrality $\operatorname{charpoly}(C_{\mathrm{twist}}(r) + r^2 C_{\mathrm{twist}}(r^{-1})^\top) = \operatorname{charpoly}(r(C + C^\top))$ / 扭曲周期边界 (GBZ) 特征多项式等谱定理 |
+| `STG.obc_skin_eigenmode_localization` | Exponential skin eigenmode construction: $(\tau_+ + \tau_-)v = \lambda v \implies (\tau_+ + r^2\tau_-)(S(r)v) = (r\lambda)(S(r)v)$ / 非厄米趋肤局域化本征模构造 |
+
+### 20. `STG.SasakianStructure`
+Transverse complex structure on the horizontal contact distribution, Reeb kernel degeneracy, and Kähler cone symplectic invariance / 水平切触子空间横截复结构、Reeb 核退化性与 Kähler 锥辛不变性：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.AlmostContactStructure.phi_mul_projH` / `projH_mul_phi` / `phi_comm_projH` | Absorption and commutativity $\phi P_H = P_H \phi = \phi$ on the horizontal contact distribution / 水平切触投影吸收与对易律 |
+| `STG.AlmostContactStructure.phi_projH_sq` | Transverse complex structure restriction $(\phi P_H)^2 = -P_H$ / 水平切触子空间上的严格复结构限制 |
+| `STG.AlmostContactStructure.fundamentalForm_mulVec_xi` | Reeb kernel degeneracy $(-\phi)\xi = 0$ for the fundamental 2-form $\Phi = -\phi$ / 切触基本 2-形式 Reeb 核退化性 |
+| `STG.AlmostContactStructure.coneSymplectic_sq` / `coneSymplectic_invariance` | Non-degeneracy $(-J_{\mathrm{cone}})^2 = -I_{n+1}$ and $J_{\mathrm{cone}}^\top(-J_{\mathrm{cone}})J_{\mathrm{cone}} = -J_{\mathrm{cone}}$ / Kähler 锥辛形式非退化性与 $J_{\mathrm{cone}}$-辛不变性 |
+| `STG.stdAlmostContact_sasakian_cone_compatible` | Concrete instantiation on $\mathbb{R}^{2k+1}$ for `stdAlmostContact k` / 奇数维标准结构的 Sasakian 锥兼容性实例化 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -213,7 +235,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone --branch v0.6.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.7.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -254,7 +276,9 @@ stg_lean/
 │   ├── ContactConeLift.lean         # Projection decomposition, φ³ + φ = 0, Kähler cone lift J_cone² = -I
 │   ├── PeriodicShiftClosure.lean    # Periodic suture C = τ₊ + E_{n-1,0}, orthogonality, C^n = I
 │   ├── PeriodicLaplacian.lean       # Circulant Laplacian Δ_P, (I-C)ᵀ(I-C) = -Δ_P, rank-2 suture diff
-│   └── AsymmetricShiftGauge.lean    # Exponential gauge S(r), Hatano-Nelson OBC symmetrization, PBC obstruction
+│   ├── AsymmetricShiftGauge.lean    # Exponential gauge S(r), Hatano-Nelson OBC symmetrization, PBC obstruction
+│   ├── NonHermitianIsoSpectral.lean # GBZ twisted-boundary charpoly isospectrality & skin eigenmodes
+│   └── SasakianStructure.lean       # Transverse complex structure & Kähler cone symplectic invariance
 ├── lakefile.lean                    # Lake package configuration (package STG)
 ├── lake-manifest.json               # Locked Mathlib & dependency revisions
 └── lean-toolchain                   # leanprover/lean4:v4.37.0-rc2
