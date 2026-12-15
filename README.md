@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Sasakian/Kähler-cone, 3-graded Lie / Jordan-triple (KKT), shift-defect, periodic-suture, discrete/circulant-Laplacian, Hermitian & non-Hermitian Green-inverse, gauge-obstruction, GBZ isospectrality, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 22 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Sasakian/Kähler-cone, 3-graded Lie / Jordan-triple (KKT) and block-matrix realization, shift-defect, periodic-suture, discrete/circulant-Laplacian and algebraic Fourier spectrum, Hermitian & non-Hermitian Green-inverse, gauge-obstruction, GBZ isospectrality, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 24 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Sasakian/Kähler 锥复化、三分次李代数 KKT 约当三元积、支撑移位与边界缺陷代数、周期边界缝合、离散/周期拉普拉斯因式分解、厄米与非厄米 Hatano–Nelson 格林函数显式逆、GBZ 扭曲边界等谱与趋肤局域化本征模、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 22 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Sasakian/Kähler 锥复化、三分次李代数 KKT 约当三元积与分块矩阵存在性见证、支撑移位与边界缺陷代数、周期边界缝合、离散/周期拉普拉斯因式分解与纯代数傅里叶谱、厄米与非厄米 Hatano–Nelson 格林函数显式逆、GBZ 扭曲边界等谱与趋肤局域化本征模、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 24 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -241,6 +241,27 @@ Explicit inverse of $-\Delta_{\mathrm{NH}}(r) = 2rI - (\tau_+ + r^2\tau_-)$, dir
 | `STG.nonHermitianGreen_asymmetry_law` | Directional amplification law $r^{2j}[G_{\mathrm{NH}}(r)]_{ij} = r^{2i}[G_{\mathrm{NH}}(r)]_{ji}$ / 非厄米定向不对称放大律 |
 | `STG.nonHermitianGreen_pos` | Strict positivity $\forall i, j,\; [G_{\mathrm{NH}}(r)]_{ij} > 0$ over $\mathbb{R}$ for $r > 0$ / 实数域严格正性 |
 
+### 23. `STG.JordanTripleRealization`
+Block-matrix 3-graded Lie realization of `ThreeGradedLieData` and classical matrix Jordan triple identity / 分块矩阵三分次李代数存在性见证与矩阵约当三元基本恒等式：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.blockSwap` / `blockSwap_sq` | Block-swap involution $S = \begin{pmatrix} 0 & I \\ I & 0 \end{pmatrix}$ satisfying $S^2 = I$ / 分块反转对合矩阵及平方律 |
+| `STG.blockMatrixKKT` | Concrete non-vacuous `ThreeGradedLieData` instance on `Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K` / 任意交换环上的分块矩阵三分次李代数实例 |
+| `STG.blockMatrixKKT_jTriple_eq` | Exact recovery $\{\operatorname{upRight}(X), \operatorname{upRight}(Y), \operatorname{upRight}(Z)\} = \operatorname{upRight}(XYZ + ZYX)$ / 精确还原经典矩阵约当三元积 |
+| `STG.matrix_jordan_triple_fundamental` | Inherited matrix Jordan triple fundamental identity (KKT derivation law) / 自动继承任意交换环上 $n\times n$ 矩阵的约当三元基本恒等式 |
+
+### 24. `STG.CirculantSpectrum`
+Circulant commutative algebra and purely algebraic discrete Fourier spectrum for $C$ and $\Delta_P$ / 循环矩阵交换代数与纯代数离散傅里叶本征谱：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.fourierVec` / `circulant` | Algebraic Fourier eigenmode $v_\omega(j) = \omega^j$ and circulant matrix $\operatorname{Circ}(c) = \sum_k c_k C^k$ / 代数傅里叶向量与循环矩阵构造 |
+| `STG.cyclicShift_mulVec_fourierVec` / `cyclicShift_transpose_mulVec_fourierVec` | Exact shift eigen-equations $C v_\omega = \omega v_\omega$ and $C^\top v_\omega = \omega^{-1} v_\omega$ ($\omega^n = 1$) / 循环移位及其转置的精确傅里叶本征方程 |
+| `STG.periodicLaplacian_mulVec_fourierVec` | Exact periodic Laplacian dispersion $\Delta_P v_\omega = (\omega + \omega^{-1} - 2) v_\omega$ / 周期拉普拉斯精确傅里叶色散关系 |
+| `STG.circulant_mulVec_fourierVec` | Exact eigenvalue formula $\operatorname{Circ}(c) v_\omega = (\sum_k c_k \omega^k) v_\omega$ / 任意循环矩阵的精确傅里叶特征值定理 |
+| `STG.circulant_mul_comm` | Commutativity $\operatorname{Circ}(c)\operatorname{Circ}(d) = \operatorname{Circ}(d)\operatorname{Circ}(c)$ / 循环矩阵交换律 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -256,7 +277,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone --branch v0.8.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.9.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -301,7 +322,9 @@ stg_lean/
 │   ├── NonHermitianIsoSpectral.lean   # GBZ twisted-boundary charpoly isospectrality & skin eigenmodes
 │   ├── SasakianStructure.lean         # Transverse complex structure & Kähler cone symplectic invariance
 │   ├── JordanTripleKKT.lean           # 3-graded Lie KKT Jordan triple system & classical Jordan identity
-│   └── NonHermitianGreenInverse.lean  # Hatano-Nelson explicit Green inverse & directional amplification
+│   ├── NonHermitianGreenInverse.lean  # Hatano-Nelson explicit Green inverse & directional amplification
+│   ├── JordanTripleRealization.lean   # Block-matrix 3-graded Lie witness & matrix Jordan triple identity
+│   └── CirculantSpectrum.lean         # Circulant commutative algebra & algebraic discrete Fourier spectrum
 ├── lakefile.lean                      # Lake package configuration (package STG)
 ├── lake-manifest.json                 # Locked Mathlib & dependency revisions
 └── lean-toolchain                     # leanprover/lean4:v4.37.0-rc2

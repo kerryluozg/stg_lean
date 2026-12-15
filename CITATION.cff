@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use or reference this Lean 4 formalization in your research, please cite it as below."
 type: software
 title: "STG: Lean 4 Formalization of Sparse Tau Geometry"
-version: "0.8.0"
+version: "0.9.0"
 date-released: "2026-12-15"
 url: "https://github.com/kerryluozg/stg_lean"
 repository-code: "https://github.com/kerryluozg/stg_lean"
@@ -12,18 +12,20 @@ authors:
 abstract: >-
   Machine-verified Lean 4 (v4.37.0-rc2) and Mathlib 4 formalization of core
   algebraic, integrable-system, parity-dichotomy, almost-contact,
-  Sasakian/Kahler-cone, 3-graded Lie / Jordan-triple (KKT), shift-defect,
-  periodic-suture, discrete/circulant-Laplacian, Hermitian and non-Hermitian
-  Green-inverse, gauge-obstruction, GBZ isospectrality, concrete realization,
-  and explicit-inverse theorems in Sparse Tau Geometry (STG). All twenty-two
+  Sasakian/Kahler-cone, 3-graded Lie / Jordan-triple (KKT) and block-matrix
+  realization, shift-defect, periodic-suture, discrete/circulant-Laplacian and
+  algebraic Fourier spectrum, Hermitian and non-Hermitian Green-inverse,
+  gauge-obstruction, GBZ isospectrality, concrete realization, and
+  explicit-inverse theorems in Sparse Tau Geometry (STG). All twenty-four
   modules (TierACore, AlgebraClosure, KricheverAlgebraic, SpectralRealization,
   InvolutionInverse, ParityObstruction, KricheverRealization, ParityDichotomy,
   TauShiftDefect, TrigCMRealization, TauNilpotency, AlmostContactAlgebra,
   DiscreteLaplacianDefect, DiscreteGreenInverse, ContactConeLift,
   PeriodicShiftClosure, PeriodicLaplacian, AsymmetricShiftGauge,
-  NonHermitianIsoSpectral, SasakianStructure, JordanTripleKKT, and
-  NonHermitianGreenInverse) compile with zero sorryAx and depend solely on
-  Lean 4's standard foundational axioms [propext, Classical.choice, Quot.sound].
+  NonHermitianIsoSpectral, SasakianStructure, JordanTripleKKT,
+  NonHermitianGreenInverse, JordanTripleRealization, and CirculantSpectrum)
+  compile with zero sorryAx and depend solely on Lean 4's standard foundational
+  axioms [propext, Classical.choice, Quot.sound].
 keywords:
   - "Lean 4"
   - "Mathlib 4"
@@ -32,5 +34,6 @@ keywords:
   - "Calogero-Moser System"
   - "Sasakian Geometry"
   - "Jordan Triple System"
+  - "Circulant Matrix"
   - "Discrete Green Function"
   - "Non-Hermitian Skin Effect"
