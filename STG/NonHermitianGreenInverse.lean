@@ -81,7 +81,7 @@ theorem negNonHermitianLaplacian_mul_green (n : ℕ) {K : Type*} [Field K] {r : 
         rw [gaugeDiag_inv_mul n hr, Matrix.mul_one]
         simp only [Matrix.mul_assoc]
     _ = gaugeDiag n r * 1 * gaugeDiag n r⁻¹ := by
-        rw [neg_dirichletLaplacian_mul_green n K hn1]
+        rw [neg_dirichletLaplacian_mul_green n K (by simpa using hn1)]
     _ = 1 := by rw [Matrix.mul_one, gaugeDiag_mul_inv n hr]
 
 /-- 左逆恒等式：`G_NH(r) * (-Δ_NH(r)) = I`（当 `r ≠ 0` 且 `(n+1 : K) ≠ 0`）。 -/
@@ -114,7 +114,7 @@ theorem green_mul_negNonHermitianLaplacian (n : ℕ) {K : Type*} [Field K] {r : 
         rw [gaugeDiag_inv_mul n hr, Matrix.mul_one]
         simp only [Matrix.mul_assoc]
     _ = gaugeDiag n r * 1 * gaugeDiag n r⁻¹ := by
-        rw [green_mul_neg_dirichletLaplacian n K hn1]
+        rw [green_mul_neg_dirichletLaplacian n K (by simpa using hn1)]
     _ = 1 := by rw [Matrix.mul_one, gaugeDiag_mul_inv n hr]
 
 /-- 显式矩阵逆主定理：`(-Δ_NH(r))⁻¹ = G_NH(r)`（当 `r ≠ 0` 且 `(n+1 : K) ≠ 0`）。 -/
