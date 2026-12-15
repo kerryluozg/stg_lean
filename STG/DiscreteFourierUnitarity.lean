@@ -5,194 +5,199 @@ namespace STG
 open Matrix
 
 /-!
-# STG Algebraic DFT Unitarity & Simultaneous Diagonalization of Circulants (Tier A — Module 25)
+# STG Algebraic Discrete Fourier Unitarity & Diagonalization (Tier A — Module 25)
 
-承接 `STG.CirculantSpectrum`，脱离复指数分析依赖，在任意含 `n` 次本原单位根 `ω`（`ω^n = 1`
-且对 `0 < m < n` 有 `ω^m ≠ 1`）且 `(n : K) ≠ 0` 的域 `K` 上建立：
-1. 本原单位根离散正交律：`∑ j, ω^(j*a) * (ω⁻¹)^(j*b) = if a = b then n else 0`；
-2. 离散傅里叶矩阵显式逆：`F(ω)⁻¹ = n⁻¹ • F(ω⁻¹)`；
-3. 循环矩阵同时对角化主定理：`F(ω)⁻¹ * Circ(c) * F(ω) = diag(∑ k, c k * (ω^j)^k)`；
-4. 周期离散拉普拉斯同时对角化推论：`F(ω)⁻¹ * Δ_P * F(ω) = diag(ω^j + (ω⁻¹)^j - 2)`。
+在任意含本原 `n` 次单位根 `ω` 且 `n ≠ 0` 的域 `K` 上，建立纯代数离散傅里叶变换矩阵 `F` 与
+逆变换矩阵 `F⁻¹` 的严格正交归一性、双边逆矩阵恒等式，以及循环矩阵与周期拉普拉斯算子的谱对角化：
+1. 本原单位根正交关系：`∑ j, ω^(k*j) * (ω⁻¹)^(j*l) = δ_{k,l} * n`；
+2. 傅里叶变换矩阵双边逆：`F * F⁻¹ = 1` 且 `F⁻¹ * F = 1`；
+3. 循环矩阵代数对角化：`F⁻¹ * Circ(c) * F = diag(λ_c)`；
+4. 周期离散拉普拉斯算子谱对角化：`F⁻¹ * Δ_P * F = diag(ω^k + ω^(-k) - 2)`。
 -/
 
-/-- 自包含有限等比级数求和恒等式：`(∑ j ∈ range n, q^j) * (q - 1) = q^n - 1`。 -/
-lemma geom_sum_mul_sub_one {K : Type*} [CommRing K] (q : K) (n : ℕ) :
-    (∑ j ∈ Finset.range n, q ^ j) * (q - 1) = q ^ n - 1 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, add_mul, ih, pow_succ]
-    ring
+/-- 离散傅里叶正变换矩阵：`F_{i,j} = ω ^ (i * j)`。 -/
+def dftMat {n : ℕ} (_hn : 0 < n) {K : Type*} [CommRing K] (ω : K) :
+    Matrix (Fin n) (Fin n) K :=
+  fun i j => ω ^ (i.val * j.val)
 
-/-- 代数离散傅里叶矩阵（范德蒙德矩阵）：`dftMat n ω j k = ω ^ (j.val * k.val)`。 -/
-def dftMat (n : ℕ) {K : Type*} [CommRing K] (ω : K) : Matrix (Fin n) (Fin n) K :=
-  Matrix.of fun j k => ω ^ (j.val * k.val)
+/-- 离散傅里叶逆变换矩阵：`F⁻¹_{i,j} = n⁻¹ * (ω⁻¹) ^ (i * j)`。 -/
+def dftInvMat {n : ℕ} (_hn : 0 < n) {K : Type*} [Field K] (ω : K) :
+    Matrix (Fin n) (Fin n) K :=
+  fun i j => (n : K)⁻¹ * (ω⁻¹) ^ (i.val * j.val)
 
-/-- 本原单位根离散正交律：若 `ω^n = 1` 且对 `0 < m < n` 有 `ω^m ≠ 1`，
-    则 `∑ j : Fin n, ω ^ (j.val * a.val) * (ω⁻¹) ^ (j.val * b.val) = if a = b then n else 0`。 -/
-theorem dft_orthogonality {n : ℕ} {K : Type*} [Field K] {ω : K}
-    (hω : ω ^ n = 1) (hprim : ∀ m : ℕ, 0 < m → m < n → ω ^ m ≠ 1) (a b : Fin n) :
-    ∑ j : Fin n, ω ^ (j.val * a.val) * (ω⁻¹) ^ (j.val * b.val) =
-      if a = b then (n : K) else 0 := by
-  have hn0 : n ≠ 0 := fun h => by subst h; exact Fin.elim0 a
-  have hω0 : ω ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow hn0] at hω
-    exact zero_ne_one hω
-  by_cases hab : a = b
-  · subst hab
+/-- 循环矩阵在 `k` 阶傅里叶模上的特征值：`λ_k(c) = ∑ m, c_m * (ω^k)^m`。 -/
+def circulantEigval {n : ℕ} {K : Type*} [CommRing K] (ω : K) (c : Fin n → K)
+    (k : Fin n) : K :=
+  ∑ m : Fin n, c m * (ω ^ k.val) ^ m.val
+
+/-- 周期拉普拉斯算子在 `k` 阶傅里叶模上的特征值：`μ_k = ω^k + (ω^k)⁻¹ - 2`。 -/
+def laplacianEigval {n : ℕ} {K : Type*} [Field K] (ω : K) (k : Fin n) : K :=
+  ω ^ k.val + (ω ^ k.val)⁻¹ - 2
+
+/-- 若 `0 < n` 且 `ω^n = 1`，则 `ω ≠ 0`。 -/
+lemma root_ne_zero {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] {ω : K} (hω : ω ^ n = 1) :
+    ω ≠ 0 := by
+  intro h0
+  rw [h0, zero_pow (Nat.ne_of_gt hn)] at hω
+  exact zero_ne_one hω
+
+/-- 非平凡 `n` 次单位根几何级数消没引理：若 `ζ^n = 1` 且 `ζ ≠ 1`，则 `∑ j : Fin n, ζ^j = 0`。 -/
+lemma geom_sum_root_eq_zero {n : ℕ} (_hn : 0 < n) {K : Type*} [Field K]
+    {ζ : K} (hζn : ζ ^ n = 1) (hζ1 : ζ ≠ 1) :
+    ∑ j : Fin n, ζ ^ j.val = 0 := by
+  have hsub : ζ - 1 ≠ 0 := sub_ne_zero.mpr hζ1
+  suffices h : (ζ - 1) * ∑ j : Fin n, ζ ^ j.val = 0 from
+    (mul_eq_zero.mp h).resolve_left hsub
+  rw [Finset.mul_sum]
+  have hteles : ∀ j : Fin n, (ζ - 1) * ζ ^ j.val = ζ ^ (j.val + 1) - ζ ^ j.val := by
+    intro j
+    rw [sub_mul, one_mul, pow_succ']
+  simp_rw [hteles]
+  rw [Fin.sum_univ_eq_sum_range (fun m => ζ ^ (m + 1) - ζ ^ m) n]
+  rw [Finset.sum_range_sub (fun m => ζ ^ m) n]
+  rw [hζn, pow_zero, sub_self]
+
+/-- 代数离散傅里叶正交性定理：
+    若 `ω` 为域 `K` 中的本原 `n` 次单位根，则 `∑ j, ω^(k*j) * (ω⁻¹)^(j*l) = δ_{k,l} * n`。 -/
+theorem dft_orthogonality {n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
+    {ω : K} (hω : ω ^ n = 1) (hprim : ∀ d : ℕ, 0 < d → d < n → ω ^ d ≠ 1)
+    (k l : Fin n) :
+    ∑ j : Fin n, ω ^ (k.val * j.val) * (ω⁻¹) ^ (j.val * l.val) =
+      if k = l then (n : K) else 0 := by
+  have hω0 : ω ≠ 0 := root_ne_zero hn hω
+  have hterm : ∀ j : Fin n,
+      ω ^ (k.val * j.val) * (ω⁻¹) ^ (j.val * l.val) =
+        (ω ^ k.val * (ω⁻¹) ^ l.val) ^ j.val := by
+    intro j
+    rw [pow_mul, mul_comm j.val l.val, pow_mul, ← mul_pow]
+  by_cases hkl : k = l
+  · subst hkl
     rw [if_pos rfl]
-    have hterm : ∀ j : Fin n, ω ^ (j.val * a.val) * (ω⁻¹) ^ (j.val * a.val) = 1 := fun j => by
+    have hζ : ω ^ k.val * (ω⁻¹) ^ k.val = 1 := by
       rw [← mul_pow, mul_inv_cancel₀ hω0, one_pow]
-    simp [hterm]
-  · rw [if_neg hab]
-    set q : K := ω ^ a.val * (ω⁻¹) ^ b.val
-    have hterm : ∀ j : Fin n, ω ^ (j.val * a.val) * (ω⁻¹) ^ (j.val * b.val) = q ^ j.val :=
-      fun j => by
-        rw [mul_comm j.val a.val, mul_comm j.val b.val, pow_mul, pow_mul, ← mul_pow]
-    simp_rw [hterm]
-    rw [Fin.sum_univ_eq_sum_range (fun j => q ^ j) n]
-    have hqn : q ^ n = 1 := by
-      dsimp only [q]
-      rw [mul_pow, ← pow_mul, mul_comm a.val n, pow_mul, hω, one_pow, one_mul,
-        ← pow_mul, mul_comm b.val n, pow_mul, inv_pow, hω, inv_one, one_pow]
-    have hq1 : q ≠ 1 := by
-      rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hgt
-      · set m := b.val - a.val
-        have hm0 : 0 < m := by omega
-        have hmn : m < n := by omega
-        have hwm : ω ^ m ≠ 1 := hprim m hm0 hmn
-        have hqm : q = (ω ^ m)⁻¹ := by
-          dsimp only [q]
-          have hb : b.val = m + a.val := by omega
-          rw [hb, pow_add, inv_pow, inv_pow]
-          field_simp [hω0]
-        intro hq
-        rw [hqm] at hq
-        exact hwm (inv_eq_one.mp hq)
-      · set m := a.val - b.val
-        have hm0 : 0 < m := by omega
-        have hmn : m < n := by omega
-        have hwm : ω ^ m ≠ 1 := hprim m hm0 hmn
-        have hqm : q = ω ^ m := by
-          dsimp only [q]
-          have ha : a.val = m + b.val := by omega
-          rw [ha, pow_add, inv_pow]
-          field_simp [hω0]
-        intro hq
-        rw [hqm] at hq
-        exact hwm hq
-    have hgeom : (∑ j ∈ Finset.range n, q ^ j) * (q - 1) = 0 := by
-      rw [geom_sum_mul_sub_one, hqn, sub_self]
-    exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hq1)
+    simp only [hterm, hζ, one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, mul_one]
+  · rw [if_neg hkl]
+    have hinvω : (ω⁻¹) ^ n = 1 := by
+      have h1 : (ω⁻¹ * ω) ^ n = 1 := by rw [inv_mul_cancel₀ hω0, one_pow]
+      rwa [mul_pow, hω, mul_one] at h1
+    have hζn : (ω ^ k.val * (ω⁻¹) ^ l.val) ^ n = 1 := by
+      rw [mul_pow, ← pow_mul, mul_comm k.val n, pow_mul, hω, one_pow, one_mul,
+        ← pow_mul, mul_comm l.val n, pow_mul, hinvω, one_pow]
+    have hζ1 : ω ^ k.val * (ω⁻¹) ^ l.val ≠ 1 := by
+      intro h1
+      have heq_pow : ω ^ k.val = ω ^ l.val := by
+        have hmul := congrArg (fun x => x * ω ^ l.val) h1
+        dsimp only at hmul
+        rw [one_mul, mul_assoc, ← mul_pow, inv_mul_cancel₀ hω0, one_pow, mul_one] at hmul
+        exact hmul
+      rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hkl) with hlt | hgt
+      · have hsplit : l.val = k.val + (l.val - k.val) := (Nat.add_sub_of_le (Nat.le_of_lt hlt)).symm
+        rw [hsplit, pow_add] at heq_pow
+        have hcancel : 1 = ω ^ (l.val - k.val) :=
+          mul_left_cancel₀ (pow_ne_zero k.val hω0) (by simpa [mul_one] using heq_pow)
+        exact hprim (l.val - k.val) (by omega) (by omega) hcancel.symm
+      · have hsplit : k.val = l.val + (k.val - l.val) := (Nat.add_sub_of_le (Nat.le_of_lt hgt)).symm
+        rw [hsplit, pow_add] at heq_pow
+        have hcancel : ω ^ (k.val - l.val) = 1 :=
+          mul_left_cancel₀ (pow_ne_zero l.val hω0) (by simpa [mul_one] using heq_pow)
+        exact hprim (k.val - l.val) (by omega) (by omega) hcancel
+    simp only [hterm]
+    exact geom_sum_root_eq_zero hn hζn hζ1
 
-/-- 离散傅里叶矩阵右逆恒等式：`F(ω) * (n⁻¹ • F(ω⁻¹)) = I`。 -/
-theorem dftMat_mul_inv {n : ℕ} {K : Type*} [Field K] {ω : K}
-    (hω : ω ^ n = 1) (hprim : ∀ m : ℕ, 0 < m → m < n → ω ^ m ≠ 1) (hn : (n : K) ≠ 0) :
-    dftMat n ω * ((n : K)⁻¹ • dftMat n ω⁻¹) = 1 := by
-  rw [Matrix.mul_smul_comm]
-  ext a b
-  simp only [Matrix.smul_apply, Matrix.mul_apply, dftMat, Matrix.of_apply, smul_eq_mul,
-    Matrix.one_apply]
-  have hsum :
-      ∑ j : Fin n, ω ^ (a.val * j.val) * (ω⁻¹) ^ (j.val * b.val) =
-        if a = b then (n : K) else 0 := by
-    simp only [mul_comm a.val]
-    exact dft_orthogonality hω hprim a b
-  rw [hsum]
+/-- 离散傅里叶右逆定理：`F * F⁻¹ = 1`。 -/
+theorem dftMat_mul_inv {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] (hnK : (n : K) ≠ 0)
+    {ω : K} (hω : ω ^ n = 1) (hprim : ∀ d : ℕ, 0 < d → d < n → ω ^ d ≠ 1) :
+    dftMat hn ω * dftInvMat hn ω = 1 := by
+  ext i j
+  simp only [Matrix.mul_apply, dftMat, dftInvMat, Matrix.one_apply]
+  have hsum : ∑ k : Fin n, ω ^ (i.val * k.val) * ((n : K)⁻¹ * (ω⁻¹) ^ (k.val * j.val)) =
+      (n : K)⁻¹ * ∑ k : Fin n, ω ^ (i.val * k.val) * (ω⁻¹) ^ (k.val * j.val) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  rw [hsum, dft_orthogonality hn hω hprim i j]
   split_ifs
-  · exact inv_mul_cancel₀ hn
+  · exact inv_mul_cancel₀ hnK
   · exact mul_zero _
 
-/-- 离散傅里叶矩阵显式逆主定理：`F(ω)⁻¹ = n⁻¹ • F(ω⁻¹)`。 -/
-theorem dftMat_inv {n : ℕ} {K : Type*} [Field K] {ω : K}
-    (hω : ω ^ n = 1) (hprim : ∀ m : ℕ, 0 < m → m < n → ω ^ m ≠ 1) (hn : (n : K) ≠ 0) :
-    (dftMat n ω)⁻¹ = (n : K)⁻¹ • dftMat n ω⁻¹ :=
-  Matrix.inv_eq_right_inv (dftMat_mul_inv hω hprim hn)
+/-- 离散傅里叶左逆定理：`F⁻¹ * F = 1`。 -/
+theorem dftMat_inv {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] (hnK : (n : K) ≠ 0)
+    {ω : K} (hω : ω ^ n = 1) (hprim : ∀ d : ℕ, 0 < d → d < n → ω ^ d ≠ 1) :
+    dftInvMat hn ω * dftMat hn ω = 1 := by
+  ext i j
+  simp only [Matrix.mul_apply, dftMat, dftInvMat, Matrix.one_apply]
+  have hsum : ∑ k : Fin n, ((n : K)⁻¹ * (ω⁻¹) ^ (i.val * k.val)) * ω ^ (k.val * j.val) =
+      (n : K)⁻¹ * ∑ k : Fin n, ω ^ (j.val * k.val) * (ω⁻¹) ^ (k.val * i.val) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => by
+      rw [mul_comm i.val k.val, mul_comm k.val j.val]
+      ring
+  rw [hsum, dft_orthogonality hn hω hprim j i]
+  split_ifs with hji hij hij
+  · exact inv_mul_cancel₀ hnK
+  · exact absurd hji.symm hij
+  · exact absurd hij.symm hji
+  · exact mul_zero _
 
-/-- 离散傅里叶矩阵左逆引理：`F(ω)⁻¹ * F(ω) = I`。 -/
-lemma dftMat_inv_mul {n : ℕ} {K : Type*} [Field K] {ω : K}
-    (hω : ω ^ n = 1) (hprim : ∀ m : ℕ, 0 < m → m < n → ω ^ m ≠ 1) (hn : (n : K) ≠ 0) :
-    (dftMat n ω)⁻¹ * dftMat n ω = 1 := by
-  rw [dftMat_inv hω hprim hn]
-  exact Matrix.mul_eq_one_comm.mp (dftMat_mul_inv hω hprim hn)
-
-/-- 循环矩阵同时对角化主定理：
-    `F(ω)⁻¹ * Circ(c) * F(ω) = diag(∑ k, c k * (ω ^ j)^k)`。 -/
-theorem dft_diagonalize_circulant {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] {ω : K}
-    (hω : ω ^ n = 1) (hprim : ∀ m : ℕ, 0 < m → m < n → ω ^ m ≠ 1) (hnK : (n : K) ≠ 0)
+/-- 循环矩阵傅里叶谱对角化定理：`F⁻¹ * Circ(c) * F = diag(λ_c)`。 -/
+theorem dft_diagonalize_circulant {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] (hnK : (n : K) ≠ 0)
+    {ω : K} (hω : ω ^ n = 1) (hprim : ∀ d : ℕ, 0 < d → d < n → ω ^ d ≠ 1)
     (c : Fin n → K) :
-    (dftMat n ω)⁻¹ * circulant hn c * dftMat n ω =
-      Matrix.diagonal (fun j : Fin n => ∑ k : Fin n, c k * (ω ^ j.val) ^ k.val) := by
-  have hcomm :
-      circulant hn c * dftMat n ω =
-        dftMat n ω * Matrix.diagonal (fun j : Fin n => ∑ k : Fin n, c k * (ω ^ j.val) ^ k.val) := by
-    ext i j
-    rw [Matrix.mul_diagonal]
-    have hωj : (ω ^ j.val) ^ n = 1 := by
-      rw [← pow_mul, mul_comm j.val n, pow_mul, hω, one_pow]
-    have heig := congrFun (circulant_mulVec_fourierVec hn c hωj) i
-    simp only [Matrix.mulVec, dotProduct, fourierVec, Pi.smul_apply, smul_eq_mul] at heig
-    simp only [Matrix.mul_apply, dftMat, Matrix.of_apply]
-    have hL :
-        ∑ l : Fin n, circulant hn c i l * ω ^ (l.val * j.val) =
-          ∑ l : Fin n, circulant hn c i l * (ω ^ j.val) ^ l.val := by
-      refine Finset.sum_congr rfl fun l _ => ?_
-      rw [mul_comm l.val j.val, pow_mul]
-    rw [hL, heig, mul_comm i.val j.val, pow_mul, mul_comm]
-  calc (dftMat n ω)⁻¹ * circulant hn c * dftMat n ω
-      = (dftMat n ω)⁻¹ * (circulant hn c * dftMat n ω) := by rw [Matrix.mul_assoc]
-    _ = (dftMat n ω)⁻¹ *
-          (dftMat n ω *
-            Matrix.diagonal (fun j : Fin n => ∑ k : Fin n, c k * (ω ^ j.val) ^ k.val)) := by
-          rw [hcomm]
-    _ = ((dftMat n ω)⁻¹ * dftMat n ω) *
-          Matrix.diagonal (fun j : Fin n => ∑ k : Fin n, c k * (ω ^ j.val) ^ k.val) := by
-          rw [Matrix.mul_assoc]
-    _ = 1 * Matrix.diagonal (fun j : Fin n => ∑ k : Fin n, c k * (ω ^ j.val) ^ k.val) := by
-          rw [dftMat_inv_mul hω hprim hnK]
-    _ = Matrix.diagonal (fun j : Fin n => ∑ k : Fin n, c k * (ω ^ j.val) ^ k.val) :=
-          Matrix.one_mul _
+    dftInvMat hn ω * circulant hn c * dftMat hn ω =
+      Matrix.diagonal (circulantEigval ω c) := by
+  have hcomm : circulant hn c * dftMat hn ω =
+      dftMat hn ω * Matrix.diagonal (circulantEigval ω c) := by
+    ext i k
+    simp only [Matrix.mul_apply, dftMat]
+    have hωk : (ω ^ k.val) ^ n = 1 := by
+      rw [← pow_mul, mul_comm k.val n, pow_mul, hω, one_pow]
+    have hcol : ∑ j : Fin n, circulant hn c i j * ω ^ (j.val * k.val) =
+        (circulant hn c).mulVec (fourierVec n (ω ^ k.val)) i := by
+      simp only [Matrix.mulVec, dotProduct, fourierVec]
+      refine Finset.sum_congr rfl fun j _ => by
+        rw [mul_comm j.val k.val, pow_mul]
+    rw [hcol, congrFun (circulant_mulVec_fourierVec hn c hωk) i]
+    simp only [Pi.smul_apply, smul_eq_mul, fourierVec]
+    rw [Finset.sum_eq_single k]
+    · simp only [Matrix.diagonal_apply_eq]
+      rw [mul_comm k.val i.val, pow_mul, mul_comm]
+      rfl
+    · intro j _ hj
+      simp [Matrix.diagonal_apply_ne _ hj]
+    · intro h
+      exact absurd (Finset.mem_univ k) h
+  rw [hcomm, ← Matrix.mul_assoc, dftMat_inv hn hnK hω hprim, Matrix.one_mul]
 
-/-- 周期离散拉普拉斯同时对角化推论：
-    `F(ω)⁻¹ * Δ_P * F(ω) = diag(ω^j + (ω⁻¹)^j - 2)`。 -/
-theorem dft_diagonalize_periodicLaplacian {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] {ω : K}
-    (hω : ω ^ n = 1) (hprim : ∀ m : ℕ, 0 < m → m < n → ω ^ m ≠ 1) (hnK : (n : K) ≠ 0) :
-    (dftMat n ω)⁻¹ * periodicLaplacian hn K * dftMat n ω =
-      Matrix.diagonal (fun j : Fin n => ω ^ j.val + (ω⁻¹) ^ j.val - 2) := by
-  have hω0 : ω ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (Nat.ne_of_gt hn)] at hω
-    exact zero_ne_one hω
-  have hcomm :
-      periodicLaplacian hn K * dftMat n ω =
-        dftMat n ω * Matrix.diagonal (fun j : Fin n => ω ^ j.val + (ω⁻¹) ^ j.val - 2) := by
-    ext i j
-    rw [Matrix.mul_diagonal]
-    have hωj : (ω ^ j.val) ^ n = 1 := by
-      rw [← pow_mul, mul_comm j.val n, pow_mul, hω, one_pow]
-    have hωj0 : ω ^ j.val ≠ 0 := pow_ne_zero j.val hω0
-    have heig := congrFun (periodicLaplacian_mulVec_fourierVec hn hωj hωj0) i
-    simp only [Matrix.mulVec, dotProduct, fourierVec, Pi.smul_apply, smul_eq_mul] at heig
-    simp only [Matrix.mul_apply, dftMat, Matrix.of_apply]
-    have hL :
-        ∑ l : Fin n, periodicLaplacian hn K i l * ω ^ (l.val * j.val) =
-          ∑ l : Fin n, periodicLaplacian hn K i l * (ω ^ j.val) ^ l.val := by
-      refine Finset.sum_congr rfl fun l _ => ?_
-      rw [mul_comm l.val j.val, pow_mul]
-    rw [hL, heig, inv_pow, mul_comm i.val j.val, pow_mul, mul_comm]
-  calc (dftMat n ω)⁻¹ * periodicLaplacian hn K * dftMat n ω
-      = (dftMat n ω)⁻¹ * (periodicLaplacian hn K * dftMat n ω) := by rw [Matrix.mul_assoc]
-    _ = (dftMat n ω)⁻¹ *
-          (dftMat n ω * Matrix.diagonal (fun j : Fin n => ω ^ j.val + (ω⁻¹) ^ j.val - 2)) := by
-          rw [hcomm]
-    _ = ((dftMat n ω)⁻¹ * dftMat n ω) *
-          Matrix.diagonal (fun j : Fin n => ω ^ j.val + (ω⁻¹) ^ j.val - 2) := by
-          rw [Matrix.mul_assoc]
-    _ = 1 * Matrix.diagonal (fun j : Fin n => ω ^ j.val + (ω⁻¹) ^ j.val - 2) := by
-          rw [dftMat_inv_mul hω hprim hnK]
-    _ = Matrix.diagonal (fun j : Fin n => ω ^ j.val + (ω⁻¹) ^ j.val - 2) :=
-          Matrix.one_mul _
+/-- 周期离散拉普拉斯算子傅里叶谱对角化定理：`F⁻¹ * Δ_P * F = diag(ω^k + (ω^k)⁻¹ - 2)`。 -/
+theorem dft_diagonalize_periodicLaplacian {n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
+    (hnK : (n : K) ≠ 0) {ω : K} (hω : ω ^ n = 1)
+    (hprim : ∀ d : ℕ, 0 < d → d < n → ω ^ d ≠ 1) :
+    dftInvMat hn ω * periodicLaplacian hn K * dftMat hn ω =
+      Matrix.diagonal (laplacianEigval ω) := by
+  have hω0 : ω ≠ 0 := root_ne_zero hn hω
+  have hcomm : periodicLaplacian hn K * dftMat hn ω =
+      dftMat hn ω * Matrix.diagonal (laplacianEigval ω) := by
+    ext i k
+    simp only [Matrix.mul_apply, dftMat]
+    have hωk : (ω ^ k.val) ^ n = 1 := by
+      rw [← pow_mul, mul_comm k.val n, pow_mul, hω, one_pow]
+    have hωk0 : ω ^ k.val ≠ 0 := pow_ne_zero k.val hω0
+    have hcol : ∑ j : Fin n, periodicLaplacian hn K i j * ω ^ (j.val * k.val) =
+        (periodicLaplacian hn K).mulVec (fourierVec n (ω ^ k.val)) i := by
+      simp only [Matrix.mulVec, dotProduct, fourierVec]
+      refine Finset.sum_congr rfl fun j _ => by
+        rw [mul_comm j.val k.val, pow_mul]
+    rw [hcol, congrFun (periodicLaplacian_mulVec_fourierVec hn hωk hωk0) i]
+    simp only [Pi.smul_apply, smul_eq_mul, fourierVec]
+    rw [Finset.sum_eq_single k]
+    · simp only [Matrix.diagonal_apply_eq]
+      rw [mul_comm k.val i.val, pow_mul, mul_comm]
+      rfl
+    · intro j _ hj
+      simp [Matrix.diagonal_apply_ne _ hj]
+    · intro h
+      exact absurd (Finset.mem_univ k) h
+  rw [hcomm, ← Matrix.mul_assoc, dftMat_inv hn hnK hω hprim, Matrix.one_mul]
 
 end STG
 
