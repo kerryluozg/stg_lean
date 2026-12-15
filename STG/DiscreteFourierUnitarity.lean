@@ -160,6 +160,7 @@ theorem dft_diagonalize_circulant {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] (
     symm
     rw [Finset.sum_eq_single k]
     · rw [Matrix.diagonal_apply_eq, mul_comm i.val k.val, pow_mul, mul_comm]
+      rfl
     · intro j _ hj
       rw [Matrix.diagonal_apply_ne _ hj, mul_zero]
     · intro h
@@ -190,6 +191,7 @@ theorem dft_diagonalize_periodicLaplacian {n : ℕ} (hn : 0 < n) {K : Type*} [Fi
     symm
     rw [Finset.sum_eq_single k]
     · rw [Matrix.diagonal_apply_eq, mul_comm i.val k.val, pow_mul, mul_comm]
+      rfl
     · intro j _ hj
       rw [Matrix.diagonal_apply_ne _ hj, mul_zero]
     · intro h
