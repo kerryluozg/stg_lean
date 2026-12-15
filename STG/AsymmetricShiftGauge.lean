@@ -53,11 +53,11 @@ lemma gauge_conj_apply (n : ℕ) {K : Type*} [Field K] (r : K)
   · rw [Finset.sum_eq_single i]
     · simp
     · intro k _ hk
-      simp [Ne.symm hk]
+      simp [hk, Ne.symm hk]
     · intro h
       exact absurd (Finset.mem_univ i) h
   · intro l _ hl
-    simp [Ne.symm hl]
+    simp [hl, Ne.symm hl]
   · intro h
     exact absurd (Finset.mem_univ j) h
 
