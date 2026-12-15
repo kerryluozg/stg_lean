@@ -21,3 +21,4 @@ import STG.SasakianStructure
 import STG.JordanTripleKKT
 import STG.NonHermitianGreenInverse
 import STG.JordanTripleRealization
+import STG.CirculantSpectrum
