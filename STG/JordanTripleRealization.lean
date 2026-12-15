@@ -80,7 +80,7 @@ lemma blockMatrix_jTriple_raw (n : ℕ) (K : Type*) [CommRing K]
   cases i <;> cases j
   · simp [Matrix.fromBlocks]
   · simp only [Matrix.sub_apply, Matrix.fromBlocks_apply₁₂, Matrix.add_apply,
-      Matrix.mul_assoc]
+      Matrix.zero_apply, Matrix.mul_assoc]
     abel
   · simp [Matrix.fromBlocks]
   · simp [Matrix.fromBlocks]
