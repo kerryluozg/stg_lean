@@ -157,9 +157,9 @@ theorem dft_diagonalize_circulant {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] (
         rw [mul_comm j.val k.val, pow_mul]
     rw [hcol, congrFun (circulant_mulVec_fourierVec hn c hωk) i]
     simp only [Pi.smul_apply, smul_eq_mul, fourierVec]
+    symm
     rw [Finset.sum_eq_single k]
     · rw [Matrix.diagonal_apply_eq, mul_comm i.val k.val, pow_mul, mul_comm]
-      rfl
     · intro j _ hj
       rw [Matrix.diagonal_apply_ne _ hj, mul_zero]
     · intro h
@@ -187,9 +187,9 @@ theorem dft_diagonalize_periodicLaplacian {n : ℕ} (hn : 0 < n) {K : Type*} [Fi
         rw [mul_comm j.val k.val, pow_mul]
     rw [hcol, congrFun (periodicLaplacian_mulVec_fourierVec hn hωk hωk0) i]
     simp only [Pi.smul_apply, smul_eq_mul, fourierVec]
+    symm
     rw [Finset.sum_eq_single k]
     · rw [Matrix.diagonal_apply_eq, mul_comm i.val k.val, pow_mul, mul_comm]
-      rfl
     · intro j _ hj
       rw [Matrix.diagonal_apply_ne _ hj, mul_zero]
     · intro h
