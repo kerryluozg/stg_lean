@@ -31,41 +31,19 @@ theorem cyclicShift_mulVec_fourierVec {n : ℕ} (hn : 0 < n) {K : Type*} [CommRi
   ext i
   simp only [Matrix.mulVec, dotProduct, cyclicShift_apply, Pi.smul_apply,
     smul_eq_mul, fourierVec]
-  by_cases hi : i.val + 1 < n
-  · let j₀ : Fin n := ⟨i.val + 1, hi⟩
-    have hmain :
-        (if (i.val + 1) % n = j₀.val then (1 : K) else 0) * ω ^ j₀.val = ω * ω ^ i.val := by
-      have hmod : (i.val + 1) % n = j₀.val := Nat.mod_eq_of_lt hi
-      rw [if_pos hmod, one_mul]
-      exact (pow_succ' ω i.val).symm
-    rw [Finset.sum_eq_single j₀]
-    · exact hmain
-    · intro j _ hj
-      have hjv : (i.val + 1) % n ≠ j.val := by
-        rw [Nat.mod_eq_of_lt hi]
-        exact fun h => hj (Fin.ext h.symm)
-      rw [if_neg hjv, zero_mul]
-    · intro h
-      exact absurd (Finset.mem_univ j₀) h
-  · let j₀ : Fin n := ⟨0, hn⟩
-    have hi_eq : i.val + 1 = n := by omega
-    have hmain :
-        (if (i.val + 1) % n = j₀.val then (1 : K) else 0) * ω ^ j₀.val = ω * ω ^ i.val := by
-      have hmod : (i.val + 1) % n = j₀.val := by
-        dsimp only [j₀]
-        rw [hi_eq, Nat.mod_self]
-      rw [if_pos hmod, one_mul]
-      dsimp only [j₀]
-      rw [pow_zero, ← pow_succ', hi_eq, hω]
-    rw [Finset.sum_eq_single j₀]
-    · exact hmain
-    · intro j _ hj
-      have hjv : (i.val + 1) % n ≠ j.val := by
-        rw [hi_eq, Nat.mod_self]
-        exact fun h => hj (Fin.ext h.symm)
-      rw [if_neg hjv, zero_mul]
-    · intro h
-      exact absurd (Finset.mem_univ j₀) h
+  rw [Finset.sum_eq_single (nextIdx hn i)]
+  · rw [if_pos rfl, one_mul]
+    have hval : (nextIdx hn i).val = (i.val + 1) % n := by simp [nextIdx]
+    rw [hval]
+    by_cases hi : i.val + 1 < n
+    · rw [Nat.mod_eq_of_lt hi]
+      exact pow_succ' ω i.val
+    · have hi_eq : i.val + 1 = n := by omega
+      rw [hi_eq, Nat.mod_self, pow_zero, ← pow_succ', hi_eq, hω]
+  · intro j _ hj
+    rw [if_neg hj.symm, zero_mul]
+  · intro h
+    exact absurd (Finset.mem_univ (nextIdx hn i)) h
 
 /-- 转置循环移位算子的精确傅里叶本征方程：若 `ω^n = 1` 且 `ω ≠ 0`，
     则 `Cᵀ *ᵥ v_ω = ω⁻¹ • v_ω`。 -/
@@ -103,7 +81,7 @@ lemma cyclicShift_pow_mulVec_fourierVec {n : ℕ} (hn : 0 < n) {K : Type*} [Comm
     rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul,
       cyclicShift_mulVec_fourierVec hn hω, smul_smul]
     congr 1
-    exact (pow_succ' ω k).symm
+    exact (pow_succ ω k).symm
 
 /-- 任意循环矩阵的精确傅里叶特征值定理：
     `Circ(c) *ᵥ v_ω = (∑ k, c k * ω^k) • v_ω`（当 `ω^n = 1`）。 -/
