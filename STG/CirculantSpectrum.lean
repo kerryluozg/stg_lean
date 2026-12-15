@@ -33,7 +33,14 @@ theorem cyclicShift_mulVec_fourierVec {n : ℕ} (hn : 0 < n) {K : Type*} [CommRi
     smul_eq_mul, fourierVec]
   rw [Finset.sum_eq_single (nextIdx hn i)]
   · rw [if_pos rfl, one_mul]
-    have hval : (nextIdx hn i).val = (i.val + 1) % n := by simp [nextIdx]
+    have hval : (nextIdx hn i).val = (i.val + 1) % n := by
+      dsimp only [nextIdx]
+      try rfl
+      try
+        split_ifs with hlt
+        · exact (Nat.mod_eq_of_lt hlt).symm
+        · have heq : i.val + 1 = n := by omega
+          rw [heq, Nat.mod_self]
     rw [hval]
     by_cases hi : i.val + 1 < n
     · rw [Nat.mod_eq_of_lt hi]
