@@ -40,21 +40,25 @@ theorem J_even_sq (m : ℕ) :
   · let j₀ : Fin (2 * m) := ⟨i.val + m, by omega⟩
     rw [Finset.sum_eq_single j₀]
     · dsimp only [J_even, Matrix.of_apply, j₀]
-      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+      simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
     · intro j _ hj
       have hj_lt := j.isLt
       dsimp only [J_even, Matrix.of_apply]
-      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+      simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
     · intro h
       exact absurd (Finset.mem_univ j₀) h
   · let j₀ : Fin (2 * m) := ⟨i.val - m, by omega⟩
     rw [Finset.sum_eq_single j₀]
     · dsimp only [J_even, Matrix.of_apply, j₀]
-      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+      simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
     · intro j _ hj
       have hj_lt := j.isLt
       dsimp only [J_even, Matrix.of_apply]
-      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+      simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
     · intro h
       exact absurd (Finset.mem_univ j₀) h
 
@@ -122,7 +126,8 @@ theorem φ_odd_sasakian_sq (m : ℕ) :
       split_ifs <;> simp_all <;> first | omega | norm_num
     rw [hsum0]
     dsimp only [ξ_odd, η_odd]
-    split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+    simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
   · have hi_lt2m : i.val < 2 * m := by omega
     have hξ0 : ξ_odd m i = 0 := by simp [ξ_odd, hi2m]
     rw [hξ0, zero_mul, add_zero]
@@ -130,21 +135,25 @@ theorem φ_odd_sasakian_sq (m : ℕ) :
     · let j₀ : Fin (2 * m + 1) := ⟨i.val + m, by omega⟩
       rw [Finset.sum_eq_single j₀]
       · dsimp only [φ_odd, Matrix.of_apply, j₀]
-        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+        simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
       · intro j _ hj
         have hj_lt := j.isLt
         dsimp only [φ_odd, Matrix.of_apply]
-        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+        simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
       · intro h
         exact absurd (Finset.mem_univ j₀) h
     · let j₀ : Fin (2 * m + 1) := ⟨i.val - m, by omega⟩
       rw [Finset.sum_eq_single j₀]
       · dsimp only [φ_odd, Matrix.of_apply, j₀]
-        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+        simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
       · intro j _ hj
         have hj_lt := j.isLt
         dsimp only [φ_odd, Matrix.of_apply]
-        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
+        simp only [Fin.val_mk] at *
+      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
       · intro h
         exact absurd (Finset.mem_univ j₀) h
 
