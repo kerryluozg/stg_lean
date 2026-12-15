@@ -88,7 +88,6 @@ theorem dft_orthogonality {n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
       intro h1
       have heq_pow : ω ^ k.val = ω ^ l.val := by
         have hmul := congrArg (fun x => x * ω ^ l.val) h1
-        dsimp only at hmul
         rw [one_mul, mul_assoc, ← mul_pow, inv_mul_cancel₀ hω0, one_pow, mul_one] at hmul
         exact hmul
       rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hkl) with hlt | hgt
@@ -159,14 +158,13 @@ theorem dft_diagonalize_circulant {n : ℕ} (hn : 0 < n) {K : Type*} [Field K] (
     rw [hcol, congrFun (circulant_mulVec_fourierVec hn c hωk) i]
     simp only [Pi.smul_apply, smul_eq_mul, fourierVec]
     rw [Finset.sum_eq_single k]
-    · simp only [Matrix.diagonal_apply_eq]
-      rw [mul_comm k.val i.val, pow_mul, mul_comm]
+    · rw [Matrix.diagonal_apply_eq, mul_comm i.val k.val, pow_mul, mul_comm]
       rfl
     · intro j _ hj
-      simp [Matrix.diagonal_apply_ne _ hj]
+      rw [Matrix.diagonal_apply_ne _ hj, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ k) h
-  rw [hcomm, ← Matrix.mul_assoc, dftMat_inv hn hnK hω hprim, Matrix.one_mul]
+  rw [Matrix.mul_assoc, hcomm, ← Matrix.mul_assoc, dftMat_inv hn hnK hω hprim, Matrix.one_mul]
 
 /-- 周期离散拉普拉斯算子傅里叶谱对角化定理：`F⁻¹ * Δ_P * F = diag(ω^k + (ω^k)⁻¹ - 2)`。 -/
 theorem dft_diagonalize_periodicLaplacian {n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
@@ -190,14 +188,13 @@ theorem dft_diagonalize_periodicLaplacian {n : ℕ} (hn : 0 < n) {K : Type*} [Fi
     rw [hcol, congrFun (periodicLaplacian_mulVec_fourierVec hn hωk hωk0) i]
     simp only [Pi.smul_apply, smul_eq_mul, fourierVec]
     rw [Finset.sum_eq_single k]
-    · simp only [Matrix.diagonal_apply_eq]
-      rw [mul_comm k.val i.val, pow_mul, mul_comm]
+    · rw [Matrix.diagonal_apply_eq, mul_comm i.val k.val, pow_mul, mul_comm]
       rfl
     · intro j _ hj
-      simp [Matrix.diagonal_apply_ne _ hj]
+      rw [Matrix.diagonal_apply_ne _ hj, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ k) h
-  rw [hcomm, ← Matrix.mul_assoc, dftMat_inv hn hnK hω hprim, Matrix.one_mul]
+  rw [Matrix.mul_assoc, hcomm, ← Matrix.mul_assoc, dftMat_inv hn hnK hω hprim, Matrix.one_mul]
 
 end STG
 
