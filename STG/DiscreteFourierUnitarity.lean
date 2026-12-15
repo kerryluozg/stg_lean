@@ -1,5 +1,4 @@
 import STG.CirculantSpectrum
-import Mathlib.Algebra.GeomSum
 import Mathlib.Tactic
 
 namespace STG
@@ -15,6 +14,15 @@ open Matrix
 3. 循环矩阵同时对角化主定理：`F(ω)⁻¹ * Circ(c) * F(ω) = diag(∑ k, c k * (ω^j)^k)`；
 4. 周期离散拉普拉斯同时对角化推论：`F(ω)⁻¹ * Δ_P * F(ω) = diag(ω^j + (ω⁻¹)^j - 2)`。
 -/
+
+/-- 自包含有限等比级数求和恒等式：`(∑ j ∈ range n, q^j) * (q - 1) = q^n - 1`。 -/
+lemma geom_sum_mul_sub_one {K : Type*} [CommRing K] (q : K) (n : ℕ) :
+    (∑ j ∈ Finset.range n, q ^ j) * (q - 1) = q ^ n - 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, add_mul, ih, pow_succ]
+    ring
 
 /-- 代数离散傅里叶矩阵（范德蒙德矩阵）：`dftMat n ω j k = ω ^ (j.val * k.val)`。 -/
 def dftMat (n : ℕ) {K : Type*} [CommRing K] (ω : K) : Matrix (Fin n) (Fin n) K :=
@@ -75,7 +83,7 @@ theorem dft_orthogonality {n : ℕ} {K : Type*} [Field K] {ω : K}
         rw [hqm] at hq
         exact hwm hq
     have hgeom : (∑ j ∈ Finset.range n, q ^ j) * (q - 1) = 0 := by
-      rw [geom_sum_mul, hqn, sub_self]
+      rw [geom_sum_mul_sub_one, hqn, sub_self]
     exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hq1)
 
 /-- 离散傅里叶矩阵右逆恒等式：`F(ω) * (n⁻¹ • F(ω⁻¹)) = I`。 -/
@@ -89,7 +97,8 @@ theorem dftMat_mul_inv {n : ℕ} {K : Type*} [Field K] {ω : K}
   have hsum :
       ∑ j : Fin n, ω ^ (a.val * j.val) * (ω⁻¹) ^ (j.val * b.val) =
         if a = b then (n : K) else 0 := by
-    simpa [mul_comm] using dft_orthogonality hω hprim a b
+    simp only [mul_comm a.val]
+    exact dft_orthogonality hω hprim a b
   rw [hsum]
   split_ifs
   · exact inv_mul_cancel₀ hn
