@@ -18,9 +18,13 @@ open Matrix
    以及 `n = 2, ω = -1 ∈ ℚ` 的有理 DFT 对角化）。
 -/
 
+/-- 秩一外积矩阵 `(ξ ⊗ η)_{i,k} = ξ_i * η_k`。 -/
+def rankOneMat {n : ℕ} (ξ η : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i k => ξ i * η k
+
 /-- 偶数维 `2m` 上的典范辛/复结构矩阵 `J`（满足 `J² = -I`）。 -/
 def J_even (m : ℕ) : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=
-  fun i j =>
+  Matrix.of fun i j =>
     if i.val + m = j.val then (-1 : ℝ)
     else if j.val + m = i.val then (1 : ℝ)
     else 0
@@ -35,50 +39,22 @@ theorem J_even_sq (m : ℕ) :
   by_cases hi : i.val < m
   · let j₀ : Fin (2 * m) := ⟨i.val + m, by omega⟩
     rw [Finset.sum_eq_single j₀]
-    · simp only [J_even, j₀]
-      have h1 : i.val + m = i.val + m := rfl
-      rw [if_pos h1]
-      by_cases hik : i = k
-      · subst hik
-        have h2 : ¬ (i.val + m + m = i.val) := by omega
-        have h3 : i.val + m = i.val + m := rfl
-        rw [if_neg h2, if_pos h3, if_pos rfl]
-        norm_num
-      · have hne : i.val ≠ k.val := Fin.val_ne_of_ne hik
-        have h2 : ¬ (i.val + m + m = k.val) := by omega
-        have h3 : ¬ (k.val + m = i.val + m) := by omega
-        rw [if_neg h2, if_neg h3, if_neg hik]
-        norm_num
+    · dsimp only [J_even, Matrix.of_apply, j₀]
+      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
     · intro j _ hj
       have hj_lt := j.isLt
-      have hjne : j.val ≠ i.val + m := fun h => hj (Fin.ext h)
-      have h1 : ¬ (i.val + m = j.val) := hjne.symm
-      have h2 : ¬ (j.val + m = i.val) := by omega
-      simp [J_even, h1, h2]
+      dsimp only [J_even, Matrix.of_apply]
+      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
     · intro h
       exact absurd (Finset.mem_univ j₀) h
   · let j₀ : Fin (2 * m) := ⟨i.val - m, by omega⟩
     rw [Finset.sum_eq_single j₀]
-    · simp only [J_even, j₀]
-      have h1 : ¬ (i.val + m = i.val - m) := by omega
-      have h2 : i.val - m + m = i.val := by omega
-      rw [if_neg h1, if_pos h2]
-      by_cases hik : i = k
-      · subst hik
-        have h3 : i.val - m + m = i.val := by omega
-        rw [if_pos h3, if_pos rfl]
-        norm_num
-      · have hne : i.val ≠ k.val := Fin.val_ne_of_ne hik
-        have h3 : ¬ (i.val - m + m = k.val) := by omega
-        have h4 : ¬ (k.val + m = i.val - m) := by omega
-        rw [if_neg h3, if_neg h4, if_neg hik]
-        norm_num
+    · dsimp only [J_even, Matrix.of_apply, j₀]
+      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
     · intro j _ hj
       have hj_lt := j.isLt
-      have hjne : j.val ≠ i.val - m := fun h => hj (Fin.ext h)
-      have h1 : ¬ (i.val + m = j.val) := by omega
-      have h2 : ¬ (j.val + m = i.val) := by omega
-      simp [J_even, h1, h2]
+      dsimp only [J_even, Matrix.of_apply]
+      split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
     · intro h
       exact absurd (Finset.mem_univ j₀) h
 
@@ -92,7 +68,7 @@ def η_odd (m : ℕ) : Fin (2 * m + 1) → ℝ :=
 
 /-- 奇数维 `2m + 1` 上的典范横向复结构自同态 `φ`。 -/
 def φ_odd (m : ℕ) : Matrix (Fin (2 * m + 1)) (Fin (2 * m + 1)) ℝ :=
-  fun i j =>
+  Matrix.of fun i j =>
     if i.val < 2 * m ∧ j.val < 2 * m then
       if i.val + m = j.val then (-1 : ℝ)
       else if j.val + m = i.val then (1 : ℝ)
@@ -133,85 +109,42 @@ theorem φ_odd_transpose_mulVec_η_odd (m : ℕ) : (φ_odd m)ᵀ.mulVec (η_odd 
 theorem φ_odd_sasakian_sq (m : ℕ) :
     φ_odd m * φ_odd m =
       -(1 : Matrix (Fin (2 * m + 1)) (Fin (2 * m + 1)) ℝ) +
-        fun i k => ξ_odd m i * η_odd m k := by
+        rankOneMat (ξ_odd m) (η_odd m) := by
   ext i k
   have hi_lt := i.isLt
   have hk_lt := k.isLt
-  simp only [Matrix.mul_apply, Matrix.add_apply, Matrix.neg_apply, Matrix.one_apply]
+  simp only [Matrix.mul_apply, Matrix.add_apply, Matrix.neg_apply, Matrix.one_apply,
+    rankOneMat, Matrix.of_apply]
   by_cases hi2m : i.val = 2 * m
   · have hsum0 : ∑ j : Fin (2 * m + 1), φ_odd m i j * φ_odd m j k = 0 := by
       refine Finset.sum_eq_zero fun j _ => ?_
-      simp [φ_odd, hi2m]
+      dsimp only [φ_odd, Matrix.of_apply]
+      split_ifs <;> simp_all <;> first | omega | norm_num
     rw [hsum0]
-    by_cases hik : i = k
-    · subst hik
-      simp [ξ_odd, η_odd, hi2m]
-    · have hkne : k.val ≠ 2 * m := by
-        have := Fin.val_ne_of_ne hik
-        omega
-      simp [ξ_odd, η_odd, hi2m, hkne, hik]
+    dsimp only [ξ_odd, η_odd]
+    split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
   · have hi_lt2m : i.val < 2 * m := by omega
     have hξ0 : ξ_odd m i = 0 := by simp [ξ_odd, hi2m]
     rw [hξ0, zero_mul, add_zero]
     by_cases hi : i.val < m
     · let j₀ : Fin (2 * m + 1) := ⟨i.val + m, by omega⟩
       rw [Finset.sum_eq_single j₀]
-      · simp only [φ_odd, j₀]
-        have hj0_lt : i.val + m < 2 * m := by omega
-        rw [if_pos ⟨hi_lt2m, hj0_lt⟩, if_pos rfl]
-        by_cases hik : i = k
-        · subst hik
-          have h2 : ¬ (i.val + m + m = i.val) := by omega
-          rw [if_pos ⟨hj0_lt, hi_lt2m⟩, if_neg h2, if_pos rfl, if_pos rfl]
-          norm_num
-        · rw [if_neg hik, neg_zero]
-          by_cases hk2m : k.val < 2 * m
-          · have hne : i.val ≠ k.val := Fin.val_ne_of_ne hik
-            have h2 : ¬ (i.val + m + m = k.val) := by omega
-            have h3 : ¬ (k.val + m = i.val + m) := by omega
-            rw [if_pos ⟨hj0_lt, hk2m⟩, if_neg h2, if_neg h3]
-            norm_num
-          · rw [if_neg (fun h => hk2m h.2)]
-            norm_num
+      · dsimp only [φ_odd, Matrix.of_apply, j₀]
+        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
       · intro j _ hj
         have hj_lt := j.isLt
-        have hjne : j.val ≠ i.val + m := fun h => hj (Fin.ext h)
-        by_cases hj2m : j.val < 2 * m
-        · have h1 : ¬ (i.val + m = j.val) := hjne.symm
-          have h2 : ¬ (j.val + m = i.val) := by omega
-          simp [φ_odd, hi_lt2m, hj2m, h1, h2]
-        · simp [φ_odd, hj2m]
+        dsimp only [φ_odd, Matrix.of_apply]
+        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
       · intro h
         exact absurd (Finset.mem_univ j₀) h
     · let j₀ : Fin (2 * m + 1) := ⟨i.val - m, by omega⟩
       rw [Finset.sum_eq_single j₀]
-      · simp only [φ_odd, j₀]
-        have hj0_lt : i.val - m < 2 * m := by omega
-        have h1 : ¬ (i.val + m = i.val - m) := by omega
-        have h2 : i.val - m + m = i.val := by omega
-        rw [if_pos ⟨hi_lt2m, hj0_lt⟩, if_neg h1, if_pos h2]
-        by_cases hik : i = k
-        · subst hik
-          have h3 : i.val - m + m = i.val := by omega
-          rw [if_pos ⟨hj0_lt, hi_lt2m⟩, if_pos h3, if_pos rfl]
-          norm_num
-        · rw [if_neg hik, neg_zero]
-          by_cases hk2m : k.val < 2 * m
-          · have hne : i.val ≠ k.val := Fin.val_ne_of_ne hik
-            have h3 : ¬ (i.val - m + m = k.val) := by omega
-            have h4 : ¬ (k.val + m = i.val - m) := by omega
-            rw [if_pos ⟨hj0_lt, hk2m⟩, if_neg h3, if_neg h4]
-            norm_num
-          · rw [if_neg (fun h => hk2m h.2)]
-            norm_num
+      · dsimp only [φ_odd, Matrix.of_apply, j₀]
+        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
       · intro j _ hj
         have hj_lt := j.isLt
-        have hjne : j.val ≠ i.val - m := fun h => hj (Fin.ext h)
-        by_cases hj2m : j.val < 2 * m
-        · have h1 : ¬ (i.val + m = j.val) := by omega
-          have h2 : ¬ (j.val + m = i.val) := by omega
-          simp [φ_odd, hi_lt2m, hj2m, h1, h2]
-        · simp [φ_odd, hj2m]
+        dsimp only [φ_odd, Matrix.of_apply]
+        split_ifs <;> simp_all [Fin.ext_iff] <;> first | omega | norm_num
       · intro h
         exact absurd (Finset.mem_univ j₀) h
 
@@ -232,7 +165,7 @@ theorem stg_parity_sasakian_dichotomy (d : ℕ) (hd : 2 ≤ d) :
           φ.mulVec ξ = 0 ∧
           φᵀ.mulVec η = 0 ∧
           φ * φ = -(1 : Matrix (Fin (2 * m + 1)) (Fin (2 * m + 1)) ℝ) +
-            fun i k => ξ i * η k)) := by
+            rankOneMat ξ η)) := by
   refine ⟨?_, ?_⟩
   · rintro ⟨⟨m₁, h1⟩, ⟨m₂, h2⟩⟩
     omega
@@ -277,13 +210,13 @@ theorem stg_operator_chain_synthesis {n : ℕ} (hn : 0 < n) {K : Type*} [Field K
 
 /-- 非厄米 `sl(2, ℝ) ≅ so(2, 1)` 典范 Cartan-Weyl 生成元 `H, E, F`。 -/
 def sl2H : Matrix (Fin 2) (Fin 2) ℝ :=
-  fun i j => if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0
+  Matrix.of fun i j => if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0
 
 def sl2E : Matrix (Fin 2) (Fin 2) ℝ :=
-  fun i j => if i = 0 ∧ j = 1 then 1 else 0
+  Matrix.of fun i j => if i = 0 ∧ j = 1 then 1 else 0
 
 def sl2F : Matrix (Fin 2) (Fin 2) ℝ :=
-  fun i j => if i = 1 ∧ j = 0 then 1 else 0
+  Matrix.of fun i j => if i = 1 ∧ j = 0 then 1 else 0
 
 /-- **总纲定理 III（STG 四大支柱非空性构造性总证书）**：
     同时给出偶数维 Kähler（`d = 2`）、奇数维 Sasakian（`d = 3`）、
@@ -293,7 +226,7 @@ theorem stg_nonvacuity_master_certificate :
     (J_even 1 * J_even 1 = -(1 : Matrix (Fin 2) (Fin 2) ℝ)) ∧
     (dotProduct (η_odd 1) (ξ_odd 1) = 1 ∧
       φ_odd 1 * φ_odd 1 =
-        -(1 : Matrix (Fin 3) (Fin 3) ℝ) + fun i k => ξ_odd 1 i * η_odd 1 k) ∧
+        -(1 : Matrix (Fin 3) (Fin 3) ℝ) + rankOneMat (ξ_odd 1) (η_odd 1)) ∧
     (sl2H * sl2E - sl2E * sl2H = (2 : ℝ) • sl2E ∧
       sl2H * sl2F - sl2F * sl2H = (-2 : ℝ) • sl2F ∧
       sl2E * sl2F - sl2F * sl2E = sl2H) ∧
@@ -306,13 +239,22 @@ theorem stg_nonvacuity_master_certificate :
   · refine ⟨?_, ?_, ?_⟩
     · ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two, sl2H, sl2E, Fin.ext_iff] <;> norm_num
+        (simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+          Fin.sum_univ_two, sl2H, sl2E, Matrix.of_apply, Fin.ext_iff, Fin.val_zero,
+          Fin.val_one, zero_ne_one, one_ne_zero, and_self, and_true, and_false,
+          true_and, false_and, ite_true, ite_false]; norm_num)
     · ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two, sl2H, sl2F, Fin.ext_iff] <;> norm_num
+        (simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+          Fin.sum_univ_two, sl2H, sl2F, Matrix.of_apply, Fin.ext_iff, Fin.val_zero,
+          Fin.val_one, zero_ne_one, one_ne_zero, and_self, and_true, and_false,
+          true_and, false_and, ite_true, ite_false]; norm_num)
     · ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two, sl2H, sl2E, sl2F, Fin.ext_iff] <;> norm_num
+        (simp only [Matrix.sub_apply, Matrix.mul_apply,
+          Fin.sum_univ_two, sl2H, sl2E, sl2F, Matrix.of_apply, Fin.ext_iff, Fin.val_zero,
+          Fin.val_one, zero_ne_one, one_ne_zero, and_self, and_true, and_false,
+          true_and, false_and, ite_true, ite_false]; norm_num)
   · have hn : 0 < 2 := by decide
     have hnQ : ((2 : ℕ) : ℚ) ≠ 0 := by norm_num
     have hω : (-1 : ℚ) ^ 2 = 1 := by norm_num
