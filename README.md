@@ -4,9 +4,9 @@
 ![Lean 4](https://img.shields.io/badge/Lean-v4.37.0--rc2-blue)
 ![Axioms](https://img.shields.io/badge/Axioms-Standard%20Only%20(Zero%20sorryAx)-brightgreen)
 
-Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Sasakian/Kähler-cone, shift-defect, periodic-suture, discrete/circulant-Laplacian, Green-inverse, non-Hermitian gauge-obstruction, GBZ isospectrality, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 20 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
+Machine-verified Lean 4 / Mathlib 4 formalization of core algebraic, integrable-system, parity-dichotomy, almost-contact, Sasakian/Kähler-cone, 3-graded Lie / Jordan-triple (KKT), shift-defect, periodic-suture, discrete/circulant-Laplacian, Hermitian & non-Hermitian Green-inverse, gauge-obstruction, GBZ isospectrality, concrete realization, and explicit-inverse theorems in **Sparse Tau Geometry (STG)**. All 22 modules are continuously checked by GitHub Actions (`leanprover/lean-action@v1`) with strict `axiom-audit` enforcement.
 
-本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Sasakian/Kähler 锥复化、支撑移位与边界缺陷代数、周期边界缝合、离散/周期拉普拉斯因式分解与格林函数显式逆、非厄米 Hatano–Nelson 规范对称化、GBZ 扭曲边界等谱与趋肤局域化本征模、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 20 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
+本项目为 **稀疏 τ 几何（Sparse Tau Geometry, STG）** 核心代数闭环、椭圆与三角可积系统、奇偶维数充要刻画、奇数维几乎切触度量结构与 Sasakian/Kähler 锥复化、三分次李代数 KKT 约当三元积、支撑移位与边界缺陷代数、周期边界缝合、离散/周期拉普拉斯因式分解、厄米与非厄米 Hatano–Nelson 格林函数显式逆、GBZ 扭曲边界等谱与趋肤局域化本征模、具体存在性构造及显式矩阵逆的 Lean 4 / Mathlib 4 机器证明库。全部 22 个模块均通过 GitHub Actions 云端真内核编译，并由 `leanprover-community/axiom-audit` 强制执行零 `sorryAx` 公理白名单审计。
 
 ---
 
@@ -220,6 +220,27 @@ Transverse complex structure on the horizontal contact distribution, Reeb kernel
 | `STG.AlmostContactStructure.coneSymplectic_sq` / `coneSymplectic_invariance` | Non-degeneracy $(-J_{\mathrm{cone}})^2 = -I_{n+1}$ and $J_{\mathrm{cone}}^\top(-J_{\mathrm{cone}})J_{\mathrm{cone}} = -J_{\mathrm{cone}}$ / Kähler 锥辛形式非退化性与 $J_{\mathrm{cone}}$-辛不变性 |
 | `STG.stdAlmostContact_sasakian_cone_compatible` | Concrete instantiation on $\mathbb{R}^{2k+1}$ for `stdAlmostContact k` / 奇数维标准结构的 Sasakian 锥兼容性实例化 |
 
+### 21. `STG.JordanTripleKKT`
+Abstract 3-graded Lie algebra (KKT) interface, Jordan triple product $\{x,y,z\} = [[x,\theta(y)],z]$, and classical Jordan identity / 抽象三分次李代数 KKT 约当三元积、基本恒等式与经典约当恒等式：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.ThreeGradedLieData.jTriple_symm` | Outer symmetry $\{x, y, z\} = \{z, y, x\}$ for $x, z \in \mathfrak{g}_1$ / 约当三元积外指标对称性 |
+| `STG.ThreeGradedLieData.jTriple_fundamental_identity` | KKT derivation identity $\{x,y,\{u,v,w\}\} = \{\{x,y,u\},v,w\} - \{u,\{y,x,v\},w\} + \{u,v,\{x,y,w\}\}$ / 约当三元基本恒等式（KKT 导子律） |
+| `STG.ThreeGradedLieData.three_smul_commutator_zero` | Pure Jacobi commutator vanishing $3 \cdot [D(x,e), D(x\circ x, e)] = 0$ / 纯雅可比换位子消零律 |
+| `STG.ThreeGradedLieData.jordan_identity` | Classical Jordan identity $(x \circ y) \circ (x \circ x) = x \circ (y \circ (x \circ x))$ under 3-torsion-freeness / 无 3-挠条件下的经典约当恒等式 |
+
+### 22. `STG.NonHermitianGreenInverse`
+Explicit inverse of $-\Delta_{\mathrm{NH}}(r) = 2rI - (\tau_+ + r^2\tau_-)$, directional exponential amplification, and positivity / 非厄米 Hatano–Nelson 负离散拉普拉斯显式格林函数逆、定向放大律与实数域严格正性：
+
+| Declaration / 定理名称 | Description / 核心内容 |
+| :--- | :--- |
+| `STG.nonHermitianGreen_apply` | Entrywise formula $[G_{\mathrm{NH}}(r)]_{ij} = r^{-1} r^i G_{ij} (r^{-1})^j$ / 非厄米格林函数逐元显式公式 |
+| `STG.negNonHermitianLaplacian_mul_green` / `green_mul_negNonHermitianLaplacian` | Two-sided inverse $(-\Delta_{\mathrm{NH}}(r))G_{\mathrm{NH}}(r) = G_{\mathrm{NH}}(r)(-\Delta_{\mathrm{NH}}(r)) = I$ ($r \neq 0, (n+1:K) \neq 0$) / 双边逆恒等式 |
+| `STG.negNonHermitianLaplacian_inv` | Explicit matrix inverse $(-\Delta_{\mathrm{NH}}(r))^{-1} = G_{\mathrm{NH}}(r)$ / 显式矩阵逆主定理 |
+| `STG.nonHermitianGreen_asymmetry_law` | Directional amplification law $r^{2j}[G_{\mathrm{NH}}(r)]_{ij} = r^{2i}[G_{\mathrm{NH}}(r)]_{ji}$ / 非厄米定向不对称放大律 |
+| `STG.nonHermitianGreen_pos` | Strict positivity $\forall i, j,\; [G_{\mathrm{NH}}(r)]_{ij} > 0$ over $\mathbb{R}$ for $r > 0$ / 实数域严格正性 |
+
 ---
 
 ## Axiom Audit & Reproduction / 零 `sorryAx` 公理审计与复现步骤
@@ -235,7 +256,7 @@ No `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or custom axioms are pe
 Requires [elan](https://github.com/leanprover/elan) (toolchain locked in `lean-toolchain` to `leanprover/lean4:v4.37.0-rc2` and dependencies locked in `lake-manifest.json`):
 
 ```bash
-git clone --branch v0.7.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
+git clone --branch v0.8.0 [https://github.com/kerryluozg/stg_lean.git](https://github.com/kerryluozg/stg_lean.git)
 cd stg_lean
 lake exe cache get
 lake build
@@ -255,31 +276,33 @@ Every push to `main` (excluding doc/metadata-only changes via `paths-ignore`) tr
 
 ```text
 stg_lean/
-├── .github/workflows/lean_ci.yml    # GitHub Actions Lean 4 CI & axiom-audit
-├── CITATION.cff                     # Academic citation metadata (CFF 1.2.0)
-├── STG.lean                         # Root module entry
+├── .github/workflows/lean_ci.yml      # GitHub Actions Lean 4 CI & axiom-audit
+├── CITATION.cff                       # Academic citation metadata (CFF 1.2.0)
+├── STG.lean                           # Root module entry
 ├── STG/
-│   ├── TierACore.lean               # Feedback projection & M_2 Weierstrass rigidity
-│   ├── AlgebraClosure.lean          # SpectralPackage, M_q closure, dark decoupling, J-teleportation
-│   ├── KricheverAlgebraic.lean      # 3x3 elliptic CM Lax pair & cubic discriminant cancellation
-│   ├── SpectralRealization.lean     # 5D q=2 real-matrix SpectralPackage & dark-channel witness
-│   ├── InvolutionInverse.lean       # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
-│   ├── ParityObstruction.lean       # Odd-dim complex-structure obstruction & forced dark sector
-│   ├── KricheverRealization.lean    # Rational 3-particle CM instantiation of FayEllipticKernel
-│   ├── ParityDichotomy.lean         # Even-dim symplectic J_{2k} & exact iff characterization
-│   ├── TauShiftDefect.lean          # Support-shift operators τ± & rank-1 boundary defect algebra
-│   ├── TrigCMRealization.lean       # Non-degenerate trigonometric 3-particle CM kernel (g₂, g₃ ≠ 0)
-│   ├── TauNilpotency.lean           # τ± power laws, exact nilpotency index, Toeplitz zero-trace
-│   ├── AlmostContactAlgebra.lean    # Odd-dim almost contact metric structure (φ, ξ, η)
-│   ├── DiscreteLaplacianDefect.lean # Discrete Laplacians, DᵀD = -Δ_N factorization, boundary leakage
-│   ├── DiscreteGreenInverse.lean    # Explicit 1D discrete Green's function inverse (-Δ_D)⁻¹ = G & positivity
-│   ├── ContactConeLift.lean         # Projection decomposition, φ³ + φ = 0, Kähler cone lift J_cone² = -I
-│   ├── PeriodicShiftClosure.lean    # Periodic suture C = τ₊ + E_{n-1,0}, orthogonality, C^n = I
-│   ├── PeriodicLaplacian.lean       # Circulant Laplacian Δ_P, (I-C)ᵀ(I-C) = -Δ_P, rank-2 suture diff
-│   ├── AsymmetricShiftGauge.lean    # Exponential gauge S(r), Hatano-Nelson OBC symmetrization, PBC obstruction
-│   ├── NonHermitianIsoSpectral.lean # GBZ twisted-boundary charpoly isospectrality & skin eigenmodes
-│   └── SasakianStructure.lean       # Transverse complex structure & Kähler cone symplectic invariance
-├── lakefile.lean                    # Lake package configuration (package STG)
-├── lake-manifest.json               # Locked Mathlib & dependency revisions
-└── lean-toolchain                   # leanprover/lean4:v4.37.0-rc2
+│   ├── TierACore.lean                 # Feedback projection & M_2 Weierstrass rigidity
+│   ├── AlgebraClosure.lean            # SpectralPackage, M_q closure, dark decoupling, J-teleportation
+│   ├── KricheverAlgebraic.lean        # 3x3 elliptic CM Lax pair & cubic discriminant cancellation
+│   ├── SpectralRealization.lean       # 5D q=2 real-matrix SpectralPackage & dark-channel witness
+│   ├── InvolutionInverse.lean         # Explicit inverse [(E - P)⁻¹]ᵢⱼ = (n - 1)⁻¹ - Pᵢⱼ & involution perms
+│   ├── ParityObstruction.lean         # Odd-dim complex-structure obstruction & forced dark sector
+│   ├── KricheverRealization.lean      # Rational 3-particle CM instantiation of FayEllipticKernel
+│   ├── ParityDichotomy.lean           # Even-dim symplectic J_{2k} & exact iff characterization
+│   ├── TauShiftDefect.lean            # Support-shift operators τ± & rank-1 boundary defect algebra
+│   ├── TrigCMRealization.lean         # Non-degenerate trigonometric 3-particle CM kernel (g₂, g₃ ≠ 0)
+│   ├── TauNilpotency.lean             # τ± power laws, exact nilpotency index, Toeplitz zero-trace
+│   ├── AlmostContactAlgebra.lean      # Odd-dim almost contact metric structure (φ, ξ, η)
+│   ├── DiscreteLaplacianDefect.lean   # Discrete Laplacians, DᵀD = -Δ_N factorization, boundary leakage
+│   ├── DiscreteGreenInverse.lean      # Explicit 1D discrete Green's function inverse (-Δ_D)⁻¹ = G & positivity
+│   ├── ContactConeLift.lean           # Projection decomposition, φ³ + φ = 0, Kähler cone lift J_cone² = -I
+│   ├── PeriodicShiftClosure.lean      # Periodic suture C = τ₊ + E_{n-1,0}, orthogonality, C^n = I
+│   ├── PeriodicLaplacian.lean         # Circulant Laplacian Δ_P, (I-C)ᵀ(I-C) = -Δ_P, rank-2 suture diff
+│   ├── AsymmetricShiftGauge.lean      # Exponential gauge S(r), Hatano-Nelson OBC symmetrization, PBC obstruction
+│   ├── NonHermitianIsoSpectral.lean   # GBZ twisted-boundary charpoly isospectrality & skin eigenmodes
+│   ├── SasakianStructure.lean         # Transverse complex structure & Kähler cone symplectic invariance
+│   ├── JordanTripleKKT.lean           # 3-graded Lie KKT Jordan triple system & classical Jordan identity
+│   └── NonHermitianGreenInverse.lean  # Hatano-Nelson explicit Green inverse & directional amplification
+├── lakefile.lean                      # Lake package configuration (package STG)
+├── lake-manifest.json                 # Locked Mathlib & dependency revisions
+└── lean-toolchain                     # leanprover/lean4:v4.37.0-rc2
 ```
