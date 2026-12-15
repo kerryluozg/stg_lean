@@ -2,14 +2,14 @@ name: Lean CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feat/v1.1-extensions ]
     paths-ignore:
       - '**.md'
       - 'LICENSE'
       - '.gitignore'
       - 'CITATION.cff'
   pull_request:
-    branches: [ main ]
+    branches: [ main, feat/v1.1-extensions ]
     paths-ignore:
       - '**.md'
       - 'LICENSE'
@@ -33,3 +33,6 @@ jobs:
         with:
           use-mathlib-cache: true
           axiom-audit: true
+
+      - name: Build CyclicRepresentation Extension
+        run: lake build STG.Extensions.CyclicRepresentation
