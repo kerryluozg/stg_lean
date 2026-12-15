@@ -50,22 +50,29 @@ theorem twistedCyclicShift_transpose_gauge_recovery {n : ℕ} (hn : 0 < n) {K : 
   have hdiag_tr : ∀ x : K, (gaugeDiag n x)ᵀ = gaugeDiag n x := fun x =>
     Matrix.diagonal_transpose _
   rw [Matrix.transpose_mul, Matrix.transpose_mul, hdiag_tr r, hdiag_tr r⁻¹,
-    Matrix.transpose_smul, mul_assoc] at htr
+    Matrix.transpose_smul, ← mul_assoc] at htr
   exact htr
+
+/-- 通用相似特征多项式不变引理：若 `P_inv * P = 1` 且 `P_inv * A * P = B`，
+    则 `A.charpoly = B.charpoly`（基于 `Matrix.charpoly_mul_comm`）。 -/
+lemma charpoly_eq_of_similar {n : ℕ} {K : Type*} [CommRing K]
+    (P P_inv A B : Matrix (Fin n) (Fin n) K)
+    (hinv : P * P_inv = 1) (hsim : P_inv * A * P = B) :
+    A.charpoly = B.charpoly := by
+  calc A.charpoly
+      = (1 * A).charpoly := by rw [Matrix.one_mul]
+    _ = ((P * P_inv) * A).charpoly := by rw [hinv]
+    _ = (P * (P_inv * A)).charpoly := by rw [Matrix.mul_assoc]
+    _ = ((P_inv * A) * P).charpoly := Matrix.charpoly_mul_comm P (P_inv * A)
+    _ = B.charpoly := by rw [hsim]
 
 /-- 开放边界 Hatano–Nelson 特征多项式实谱还原定理：
     `charpoly(τ₊ + r² • τ₋) = charpoly(r • (τ₊ + τ₋))`。 -/
 theorem obc_hatano_nelson_charpoly {n : ℕ} {K : Type*} [Field K] {r : K} (hr : r ≠ 0) :
     (tauPlus n K + (r ^ 2) • tauMinus n K).charpoly =
-      (r • (tauPlus n K + tauMinus n K)).charpoly := by
-  have hsim := obc_hatano_nelson_symmetrization n hr
-  have hunit : IsUnit (gaugeDiag n r) :=
-    Matrix.isUnit_of_mul_eq_one _ _ (gaugeDiag_mul_inv n hr)
-  have hinv_eq : (↑hunit.unit⁻¹ : Matrix (Fin n) (Fin n) K) = gaugeDiag n r⁻¹ := by
-    apply left_inv_eq_right_inv (gaugeDiag_inv_mul n hr)
-    exact hunit.unit.mul_inv
-  rw [← hsim, ← hinv_eq]
-  exact Matrix.charpoly_conj (tauPlus n K + (r ^ 2) • tauMinus n K) hunit.unit
+      (r • (tauPlus n K + tauMinus n K)).charpoly :=
+  charpoly_eq_of_similar (gaugeDiag n r) (gaugeDiag n r⁻¹) _ _
+    (gaugeDiag_mul_inv n hr) (obc_hatano_nelson_symmetrization n hr)
 
 /-- 扭曲周期边界 (GBZ) 特征多项式等谱定理：
     `charpoly(C_twist(r) + r² • C_twist(r⁻¹)ᵀ) = charpoly(r • (C + Cᵀ))`。 -/
@@ -82,14 +89,8 @@ theorem gbz_twisted_pbc_charpoly {n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
     congr 1
     congr 1
     field_simp
-  have hunit : IsUnit (gaugeDiag n r) :=
-    Matrix.isUnit_of_mul_eq_one _ _ (gaugeDiag_mul_inv n hr)
-  have hinv_eq : (↑hunit.unit⁻¹ : Matrix (Fin n) (Fin n) K) = gaugeDiag n r⁻¹ := by
-    apply left_inv_eq_right_inv (gaugeDiag_inv_mul n hr)
-    exact hunit.unit.mul_inv
-  rw [← hconj, ← hinv_eq]
-  exact Matrix.charpoly_conj
-    (twistedCyclicShift hn r + (r ^ 2) • (twistedCyclicShift hn r⁻¹)ᵀ) hunit.unit
+  exact charpoly_eq_of_similar (gaugeDiag n r) (gaugeDiag n r⁻¹) _ _
+    (gaugeDiag_mul_inv n hr) hconj
 
 /-- 非厄米趋肤局域化本征模构造：
     若 `(τ₊ + τ₋) *ᵥ v = λ • v`，则指数加权向量 `S(r) *ᵥ v` 是 `τ₊ + r² • τ₋` 的
@@ -108,10 +109,17 @@ theorem obc_skin_eigenmode_localization {n : ℕ} {K : Type*} [Field K]
       gaugeDiag n r *ᵥ
         ((gaugeDiag n r⁻¹ * (tauPlus n K + (r ^ 2) • tauMinus n K) * gaugeDiag n r) *ᵥ v) =
         gaugeDiag n r *ᵥ ((r * lam) • v) := congrArg (gaugeDiag n r).mulVec h1
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-    gaugeDiag_mul_inv n hr, Matrix.one_mul, Matrix.mulVec_mulVec,
-    Matrix.mulVec_smul] at h2
-  exact h2
+  calc (tauPlus n K + (r ^ 2) • tauMinus n K).mulVec (gaugeDiag n r *ᵥ v)
+      = (1 * ((tauPlus n K + (r ^ 2) • tauMinus n K) * gaugeDiag n r)) *ᵥ v := by
+          rw [Matrix.one_mul, Matrix.mulVec_mulVec]
+    _ = ((gaugeDiag n r * gaugeDiag n r⁻¹) *
+          ((tauPlus n K + (r ^ 2) • tauMinus n K) * gaugeDiag n r)) *ᵥ v := by
+          rw [gaugeDiag_mul_inv n hr]
+    _ = gaugeDiag n r *ᵥ
+          ((gaugeDiag n r⁻¹ * (tauPlus n K + (r ^ 2) • tauMinus n K) * gaugeDiag n r) *ᵥ v) := by
+          rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mulVec_mulVec]
+    _ = gaugeDiag n r *ᵥ ((r * lam) • v) := h2
+    _ = (r * lam) • (gaugeDiag n r *ᵥ v) := Matrix.mulVec_smul _ _ _
 
 end STG
 
