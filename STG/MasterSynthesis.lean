@@ -29,6 +29,12 @@ def J_even (m : ℕ) : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=
     else if j.val + m = i.val then (1 : ℝ)
     else 0
 
+lemma J_even_apply (m : ℕ) (i j : Fin (2 * m)) :
+    J_even m i j =
+      if i.val + m = j.val then (-1 : ℝ)
+      else if j.val + m = i.val then (1 : ℝ)
+      else 0 := rfl
+
 /-- 偶数维复结构恒等式：`J_even m * J_even m = -1`。 -/
 theorem J_even_sq (m : ℕ) :
     J_even m * J_even m = -(1 : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ) := by
@@ -39,26 +45,53 @@ theorem J_even_sq (m : ℕ) :
   by_cases hi : i.val < m
   · let j₀ : Fin (2 * m) := ⟨i.val + m, by omega⟩
     rw [Finset.sum_eq_single j₀]
-    · dsimp only [J_even, Matrix.of_apply, j₀]
-      simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+    · rw [J_even_apply, J_even_apply]
+      have hj₀ : j₀.val = i.val + m := rfl
+      rw [hj₀]
+      have h1 : i.val + m = i.val + m := rfl
+      have h2 : ¬ (i.val + m + m = k.val) := by omega
+      rw [if_pos h1, if_neg h2]
+      by_cases hik : i = k
+      · subst hik
+        rw [if_pos rfl, if_pos rfl]
+        norm_num
+      · have hne : ¬ (k.val + m = i.val + m) := by
+          have := Fin.val_ne_of_ne hik
+          omega
+        rw [if_neg hne, if_neg hik]
+        norm_num
     · intro j _ hj
       have hj_lt := j.isLt
-      dsimp only [J_even, Matrix.of_apply]
-      simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+      have hjne : j.val ≠ i.val + m := fun h => hj (Fin.ext h)
+      have h1 : ¬ (i.val + m = j.val) := hjne.symm
+      have h2 : ¬ (j.val + m = i.val) := by omega
+      rw [J_even_apply, if_neg h1, if_neg h2, zero_mul]
     · intro h
       exact absurd (Finset.mem_univ j₀) h
   · let j₀ : Fin (2 * m) := ⟨i.val - m, by omega⟩
     rw [Finset.sum_eq_single j₀]
-    · dsimp only [J_even, Matrix.of_apply, j₀]
-      simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+    · rw [J_even_apply, J_even_apply]
+      have hj₀ : j₀.val = i.val - m := rfl
+      rw [hj₀]
+      have h1 : ¬ (i.val + m = i.val - m) := by omega
+      have h2 : i.val - m + m = i.val := by omega
+      rw [if_neg h1, if_pos h2]
+      by_cases hik : i = k
+      · subst hik
+        rw [if_pos h2, if_pos rfl]
+        norm_num
+      · have hne1 : ¬ (i.val - m + m = k.val) := by
+          have := Fin.val_ne_of_ne hik
+          omega
+        have hne2 : ¬ (k.val + m = i.val - m) := by omega
+        rw [if_neg hne1, if_neg hne2, if_neg hik]
+        norm_num
     · intro j _ hj
       have hj_lt := j.isLt
-      dsimp only [J_even, Matrix.of_apply]
-      simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+      have hjne : j.val ≠ i.val - m := fun h => hj (Fin.ext h)
+      have h1 : ¬ (i.val + m = j.val) := by omega
+      have h2 : ¬ (j.val + m = i.val) := by omega
+      rw [J_even_apply, if_neg h1, if_neg h2, zero_mul]
     · intro h
       exact absurd (Finset.mem_univ j₀) h
 
@@ -78,6 +111,14 @@ def φ_odd (m : ℕ) : Matrix (Fin (2 * m + 1)) (Fin (2 * m + 1)) ℝ :=
       else if j.val + m = i.val then (1 : ℝ)
       else 0
     else 0
+
+lemma φ_odd_apply (m : ℕ) (i j : Fin (2 * m + 1)) :
+    φ_odd m i j =
+      if i.val < 2 * m ∧ j.val < 2 * m then
+        if i.val + m = j.val then (-1 : ℝ)
+        else if j.val + m = i.val then (1 : ℝ)
+        else 0
+      else 0 := rfl
 
 /-- Reeb 归一化引理：`η(ξ) = 1`。 -/
 theorem η_odd_dot_ξ_odd (m : ℕ) : dotProduct (η_odd m) (ξ_odd m) = 1 := by
@@ -122,38 +163,97 @@ theorem φ_odd_sasakian_sq (m : ℕ) :
   by_cases hi2m : i.val = 2 * m
   · have hsum0 : ∑ j : Fin (2 * m + 1), φ_odd m i j * φ_odd m j k = 0 := by
       refine Finset.sum_eq_zero fun j _ => ?_
-      dsimp only [φ_odd, Matrix.of_apply]
-      split_ifs <;> simp_all <;> first | omega | norm_num
+      have hnot : ¬ (i.val < 2 * m ∧ j.val < 2 * m) := by omega
+      rw [φ_odd_apply, if_neg hnot, zero_mul]
     rw [hsum0]
-    dsimp only [ξ_odd, η_odd]
-    simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+    by_cases hik : i = k
+    · subst hik
+      rw [if_pos rfl]
+      dsimp only [ξ_odd, η_odd]
+      rw [if_pos hi2m]
+      norm_num
+    · have hkne : k.val ≠ 2 * m := by
+        have := Fin.val_ne_of_ne hik
+        omega
+      rw [if_neg hik]
+      dsimp only [ξ_odd, η_odd]
+      rw [if_pos hi2m, if_neg hkne]
+      norm_num
   · have hi_lt2m : i.val < 2 * m := by omega
     have hξ0 : ξ_odd m i = 0 := by simp [ξ_odd, hi2m]
     rw [hξ0, zero_mul, add_zero]
     by_cases hi : i.val < m
     · let j₀ : Fin (2 * m + 1) := ⟨i.val + m, by omega⟩
       rw [Finset.sum_eq_single j₀]
-      · dsimp only [φ_odd, Matrix.of_apply, j₀]
-        simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+      · rw [φ_odd_apply, φ_odd_apply]
+        have hj₀ : j₀.val = i.val + m := rfl
+        rw [hj₀]
+        have hlt1 : i.val < 2 * m ∧ i.val + m < 2 * m := ⟨hi_lt2m, by omega⟩
+        have h1 : i.val + m = i.val + m := rfl
+        rw [if_pos hlt1, if_pos h1]
+        by_cases hk2m : k.val < 2 * m
+        · have hlt2 : i.val + m < 2 * m ∧ k.val < 2 * m := ⟨by omega, hk2m⟩
+          have h2 : ¬ (i.val + m + m = k.val) := by omega
+          rw [if_pos hlt2, if_neg h2]
+          by_cases hik : i = k
+          · subst hik
+            rw [if_pos rfl, if_pos rfl]
+            norm_num
+          · have hne : ¬ (k.val + m = i.val + m) := by
+              have := Fin.val_ne_of_ne hik
+              omega
+            rw [if_neg hne, if_neg hik]
+            norm_num
+        · have hnot2 : ¬ (i.val + m < 2 * m ∧ k.val < 2 * m) := fun h => hk2m h.2
+          have hik : i ≠ k := fun h => hk2m (h ▸ hi_lt2m)
+          rw [if_neg hnot2, if_neg hik]
+          norm_num
       · intro j _ hj
         have hj_lt := j.isLt
-        dsimp only [φ_odd, Matrix.of_apply]
-        simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+        by_cases hj2m : j.val < 2 * m
+        · have hjne : j.val ≠ i.val + m := fun h => hj (Fin.ext h)
+          have h1 : ¬ (i.val + m = j.val) := hjne.symm
+          have h2 : ¬ (j.val + m = i.val) := by omega
+          rw [φ_odd_apply, if_pos ⟨hi_lt2m, hj2m⟩, if_neg h1, if_neg h2, zero_mul]
+        · have hnot : ¬ (i.val < 2 * m ∧ j.val < 2 * m) := fun h => hj2m h.2
+          rw [φ_odd_apply, if_neg hnot, zero_mul]
       · intro h
         exact absurd (Finset.mem_univ j₀) h
     · let j₀ : Fin (2 * m + 1) := ⟨i.val - m, by omega⟩
       rw [Finset.sum_eq_single j₀]
-      · dsimp only [φ_odd, Matrix.of_apply, j₀]
-        simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+      · rw [φ_odd_apply, φ_odd_apply]
+        have hj₀ : j₀.val = i.val - m := rfl
+        rw [hj₀]
+        have hlt1 : i.val < 2 * m ∧ i.val - m < 2 * m := ⟨hi_lt2m, by omega⟩
+        have h1 : ¬ (i.val + m = i.val - m) := by omega
+        have h2 : i.val - m + m = i.val := by omega
+        rw [if_pos hlt1, if_neg h1, if_pos h2]
+        by_cases hk2m : k.val < 2 * m
+        · have hlt2 : i.val - m < 2 * m ∧ k.val < 2 * m := ⟨by omega, hk2m⟩
+          rw [if_pos hlt2]
+          by_cases hik : i = k
+          · subst hik
+            rw [if_pos h2, if_pos rfl]
+            norm_num
+          · have hne1 : ¬ (i.val - m + m = k.val) := by
+              have := Fin.val_ne_of_ne hik
+              omega
+            have hne2 : ¬ (k.val + m = i.val - m) := by omega
+            rw [if_neg hne1, if_neg hne2, if_neg hik]
+            norm_num
+        · have hnot2 : ¬ (i.val - m < 2 * m ∧ k.val < 2 * m) := fun h => hk2m h.2
+          have hik : i ≠ k := fun h => hk2m (h ▸ hi_lt2m)
+          rw [if_neg hnot2, if_neg hik]
+          norm_num
       · intro j _ hj
         have hj_lt := j.isLt
-        dsimp only [φ_odd, Matrix.of_apply]
-        simp only [Fin.val_mk] at *
-      split_ifs <;> simp only [Fin.ext_iff, not_and_or] at * <;> first | omega | norm_num
+        by_cases hj2m : j.val < 2 * m
+        · have hjne : j.val ≠ i.val - m := fun h => hj (Fin.ext h)
+          have h1 : ¬ (i.val + m = j.val) := by omega
+          have h2 : ¬ (j.val + m = i.val) := by omega
+          rw [φ_odd_apply, if_pos ⟨hi_lt2m, hj2m⟩, if_neg h1, if_neg h2, zero_mul]
+        · have hnot : ¬ (i.val < 2 * m ∧ j.val < 2 * m) := fun h => hj2m h.2
+          rw [φ_odd_apply, if_neg hnot, zero_mul]
       · intro h
         exact absurd (Finset.mem_univ j₀) h
 
