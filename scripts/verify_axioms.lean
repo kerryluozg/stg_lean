@@ -2,6 +2,7 @@ import Lean
 import STG
 import STG.Extensions.CyclicRepresentation
 import STG.Extensions.SpectralInterface
+import STG.Extensions.CyclicSpectralBridge
 
 open Lean
 

@@ -35,4 +35,4 @@ jobs:
           axiom-audit: true
 
       - name: Build CyclicRepresentation Extension
-        run: lake build STG.Extensions.CyclicRepresentation STG.Extensions.SpectralInterface && lake env lean scripts/verify_axioms.lean
+        run: lake build STG.Extensions.CyclicRepresentation STG.Extensions.SpectralInterface STG.Extensions.CyclicSpectralBridge && lake env lean scripts/verify_axioms.lean
