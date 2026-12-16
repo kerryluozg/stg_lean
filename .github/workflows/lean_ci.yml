@@ -35,4 +35,4 @@ jobs:
           axiom-audit: true
 
       - name: Build CyclicRepresentation Extension
-        run: lake build STG.Extensions.CyclicRepresentation
+        run: lake build STG.Extensions.CyclicRepresentation STG.Extensions.SpectralInterface
