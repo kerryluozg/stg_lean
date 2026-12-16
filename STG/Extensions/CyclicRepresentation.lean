@@ -21,7 +21,7 @@ theorem cyclicShift_pow_add {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] (a b
 /-- The generator $C$ commutes with any of its powers $C^k$: $C^k * C = C * C^k$. -/
 theorem cyclicShift_comm_pow {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] (k : ℕ) :
     cyclicShift hn K ^ k * cyclicShift hn K = cyclicShift hn K * cyclicShift hn K ^ k := by
-  rw [← pow_succ, pow_right_comm]
+  exact pow_succ' (cyclicShift hn K) k
 
 /-- Any two powers of $C$ commute with each other: $C^a * C^b = C^b * C^a$. -/
 theorem cyclicShift_pow_comm {n : ℕ} (hn : 0 < n) (K : Type*) [CommRing K] (a b : ℕ) :
