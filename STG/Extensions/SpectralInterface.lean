@@ -51,7 +51,7 @@ theorem BilateralDiagonalizable.comm_of_same_basis {n : ℕ} {K : Type*} [CommRi
     A * B = B * A := by
   have hdiag : diagonal evA * diagonal evB = diagonal evB * diagonal evA := by
     ext i j
-    simp [Matrix.mul_apply, diagonal_apply, mul_comm]
+    by_cases h : i = j <;> simp [h, mul_comm]
   calc
     A * B = (P * diagonal evA * P_inv) * (P * diagonal evB * P_inv) := by
               rw [hA.reconstruct_op, hB.reconstruct_op]
